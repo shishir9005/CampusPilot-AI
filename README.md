@@ -24,7 +24,3 @@ Clone once with your own GitHub account after accepting access.
 Follow your brief for the branch and first pull request. Work in your own files. Link the relevant requirement IDs, describe the change and record what you checked. Ask SHISHIR for review. Merge reviewed branches using a merge commit to retain individual commits. Pull main before starting the next task.
 
 The course requires at least 20 meaningful commits across the project. Each contributor pushes their own work each session. Use short verb-first commit subjects. Review history with git shortlog -sn --all and git log --oneline --graph --all.
-
-## Sources and assistance
-
-The planning documents follow Software Project Training Course (overview), Phase 1 Requirements v2 and the T-01 master prompt. Codex adapted requirements, diagrams and proposed interfaces from an earlier local planning and prototype exercise and drafted the handoffs. Each student must understand, verify and explain their own work. Record subsequent assistance and actual contributions in the [team log](docs/team.md).

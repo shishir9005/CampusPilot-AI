@@ -124,10 +124,11 @@ def test_no_implicit_switch(monkeypatch):
         client.assert_not_called()
 
 
-def test_gpt_oss(monkeypatch):
+@pytest.mark.parametrize("model", ["openai/gpt-oss-20b", "openai/gpt-oss-120b"])
+def test_gpt_oss(monkeypatch, model):
     monkeypatch.setenv("LLM_PROVIDER", "groq")
     monkeypatch.setenv("GROQ_API_KEY", "g-test")
-    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("GROQ_MODEL", model)
     with patch("apps.knowledge_base.llm.HTTPSConnection") as client:
         connection = client.return_value
         response = connection.getresponse.return_value
@@ -138,7 +139,7 @@ def test_gpt_oss(monkeypatch):
         assert path == "/openai/v1/chat/completions"
         assert headers["Authorization"] == "Bearer g-test"
         payload = json.loads(body)
-        assert payload["model"] == "openai/gpt-oss-20b"
+        assert payload["model"] == model
         assert payload["reasoning_effort"] == "low"
         assert payload["max_completion_tokens"] == 1024
         response.status = 429

@@ -5,18 +5,21 @@ import re
 from http.client import HTTPSConnection, HTTPException
 
 
+GROQ_MODELS = ("qwen/qwen3.8-27b", "openai/gpt-oss-20b", "openai/gpt-oss-120b")
+
+
 class Unavailable(Exception):
     pass
 
 
-def select_quote(question, passages):
-    provider = os.getenv("LLM_PROVIDER", "groq").strip().lower()
+def select_quote(question, passages, *, groq_model=None):
+    provider = "groq" if groq_model else os.getenv("LLM_PROVIDER", "groq").strip().lower()
     if provider == "groq":
         host, path = "api.groq.com", "/openai/v1/chat/completions"
-        model = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
-        if model == "qwen/qwen3.8-27b":
+        model = groq_model or os.getenv("GROQ_MODEL", GROQ_MODELS[0])
+        if model == GROQ_MODELS[0]:
             options = {"reasoning_effort": "none", "max_completion_tokens": 512}
-        elif model == "openai/gpt-oss-20b":
+        elif model in GROQ_MODELS[1:]:
             options = {"reasoning_effort": "low", "max_completion_tokens": 1024}
         else:
             raise Unavailable("Unsupported Groq model")

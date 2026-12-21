@@ -11,9 +11,10 @@ Track your checklist in [Issue #2](https://github.com/shishir9005/CampusPilot-AI
 
 ## First pull request
 
-After the [clone steps](../../README.md), run the first command. Write your review, then run the remaining commands.
+After the [clone steps](../../README.md), run the first two commands. Write your review, then run the remaining commands.
 
-    git switch -c docs/backend-review
+    git fetch origin
+    git switch docs/backend-review
     git add docs/backend-review.md
     git diff --cached
     git commit -m "Review data relationships and role permissions"

@@ -1,6 +1,6 @@
 # Project leader and AI engineer · @shishir9005 · Day 1
 
-Track [Issue #3](https://github.com/shishir9005/CampusPilot-AI/issues/3). By the end of Day 1, open a documentation PR with your review in `docs/leader-review.md`. Keep development for the later sessions.
+Track [Issue #3](https://github.com/shishir9005/CampusPilot-AI/issues/3). By the end of Day 1, commit your review directly to `main` in `docs/leader-review.md`. Keep development for the later sessions.
 
 ## Start while the team reviews the proposal
 
@@ -30,19 +30,18 @@ Compare [Mehedi's screen review](https://github.com/shishir9005/CampusPilot-AI/i
 
 Record each decision, rationale, owner and review link. Keep disputed points open. Once both reviewers agree, update `docs/api.md` with the agreed v1 contract and review references. Preserve the proposed status until then.
 
-## First pull request
+## First commit on main
 
 From the [team repository](../../README.md), start from current main with your own GitHub account.
 
     git switch main
     git pull --ff-only origin main
-    git switch -c docs/leader-review
 
 After writing your review, inspect the staged changes before committing.
 
     git add docs/leader-review.md
     git diff --cached
     git commit -m "Define assistant acceptance criteria and review requirements"
-    git push -u origin docs/leader-review
+    git push origin main
 
-Open a draft PR into main. Link #1 and #2, include `Closes #3` and request a teammate's review. Add agreed SRS or API changes to the same branch as you resolve feedback. Before merging, walk through the AC example together and verify everyone agrees on who can save and read the ticket.
+Review Mehedi’s and Shakib’s pull requests and walk through the AC example together. Verify who can save and read the ticket. Merge approved changes, then run `git pull --ff-only origin main` before committing any agreed SRS or API updates directly to `main`. Link the review PRs and your commits in Issue #3. Close it once the checklist is complete.

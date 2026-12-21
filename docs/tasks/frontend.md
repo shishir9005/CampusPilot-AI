@@ -9,9 +9,10 @@
 
 ## First pull request
 
-After the [clone steps](../../README.md), run the first command. Write your review, then run the remaining commands.
+After the [clone steps](../../README.md), run the first two commands. Write your review, then run the remaining commands.
 
-    git switch -c docs/frontend-review
+    git fetch origin
+    git switch docs/frontend-review
     git add docs/frontend-review.md
     git diff --cached
     git commit -m "Map portal screens to roles and API actions"

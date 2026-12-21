@@ -55,8 +55,9 @@ export function GlassTabBar({
             onClick={() => onChange && onChange(tab.value)}
             className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 shrink-0"
             style={{
-              background: active ? 'var(--accent-primary)' : 'transparent',
+              background: active ? 'var(--accent-gradient)' : 'transparent',
               color: active ? '#ffffff' : 'var(--text-secondary)',
+              boxShadow: active ? 'inset 0 1px 0 rgba(255,255,255,0.4), var(--accent-glow)' : 'none',
             }}
           >
             {tab.label}

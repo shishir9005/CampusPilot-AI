@@ -56,9 +56,11 @@ export function GlassTable({
                 key={row[keyField]}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={`border-b last:border-b-0 transition-colors ${
-                  onRowClick ? 'cursor-pointer hover:bg-white/20 dark:hover:bg-white/5' : ''
+                  onRowClick ? 'cursor-pointer' : ''
                 }`}
                 style={{ borderColor: 'var(--glass-border-subtle)' }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--table-row-hover)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
               >
                 {columns.map((col) => (
                   <td

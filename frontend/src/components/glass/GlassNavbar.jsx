@@ -36,11 +36,10 @@ export function GlassSidebar({ items = [], role = 'STUDENT', onLogout }) {
             <Link
               key={item.to}
               to={item.to}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all duration-150"
-              style={{
-                background: active ? 'var(--accent-soft)' : 'transparent',
-                color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
-              }}
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all duration-150 ${
+                active ? 'glass-active-pill font-semibold' : 'border border-transparent hover:bg-white/20 dark:hover:bg-white/5'
+              }`}
+              style={active ? undefined : { color: 'var(--text-secondary)' }}
             >
               {Icon && <Icon className="w-4 h-4 shrink-0" />}
               <span className="truncate">{item.label}</span>

@@ -70,7 +70,15 @@ export function AdminDashboard() {
                     <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    background: 'var(--glass-bg-elevated)',
+                    border: '1px solid var(--glass-border)',
+                    borderRadius: 14,
+                    backdropFilter: 'blur(20px)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
               </PieChart>
             </ResponsiveContainer>
@@ -83,7 +91,15 @@ export function AdminDashboard() {
               <BarChart data={stats?.requests_by_category || []} margin={{ left: 36, right: 16, top: 8, bottom: 24 }}>
                 <XAxis dataKey="category" tick={{ fontSize: 10 }} interval={0} angle={-15} textAnchor="end" height={56} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
+                <Tooltip
+                  contentStyle={{
+                    background: 'var(--glass-bg-elevated)',
+                    border: '1px solid var(--glass-border)',
+                    borderRadius: 14,
+                    backdropFilter: 'blur(20px)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
                 <Bar dataKey="count" fill="#007AFF" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

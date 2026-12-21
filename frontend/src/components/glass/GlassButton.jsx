@@ -31,11 +31,23 @@ export function GlassButton({
 }) {
   const inlineStyle =
     variant === 'primary'
-      ? { background: 'var(--accent-primary)', border: '1px solid rgba(255,255,255,0.28)' }
+      ? {
+          background: 'var(--accent-gradient)',
+          border: '1px solid rgba(255,255,255,0.42)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), var(--accent-glow)',
+        }
       : variant === 'danger'
-      ? { background: 'var(--danger-solid)', border: '1px solid rgba(255,255,255,0.22)' }
+      ? {
+          background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+          border: '1px solid rgba(255,255,255,0.28)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 18px -6px rgba(220,38,38,0.45)',
+        }
       : variant === 'success'
-      ? { background: 'var(--success-solid)', border: '1px solid rgba(255,255,255,0.22)' }
+      ? {
+          background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+          border: '1px solid rgba(255,255,255,0.28)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 18px -6px rgba(5,150,105,0.45)',
+        }
       : { color: 'var(--text-primary)' };
 
   return (

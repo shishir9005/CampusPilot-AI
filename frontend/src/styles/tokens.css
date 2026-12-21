@@ -1,11 +1,11 @@
 :root {
   /* Typography */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
-  --text-display: clamp(2.15rem, 3.8vw, 3rem);
-  --text-page-title: clamp(1.5rem, 2.2vw, 1.875rem);
-  --text-section: clamp(1.125rem, 1.5vw, 1.25rem);
+  --text-display: clamp(2.15rem, 3.8vw, 3.1rem);
+  --text-page-title: clamp(1.5rem, 2.2vw, 1.9rem);
+  --text-section: clamp(1.1rem, 1.45vw, 1.25rem);
   --text-body: 0.9375rem;
-  --text-caption: 0.78125rem;
+  --text-caption: 0.76rem;
 
   /* Radii */
   --radius-xs: 8px;
@@ -34,9 +34,13 @@
 
   /* Motion */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 160ms;
-  --duration-normal: 240ms;
-  --duration-slow: 360ms;
+  --duration-fast: 170ms;
+  --duration-normal: 260ms;
+  --duration-slow: 400ms;
+
+  /* Optical Blur */
+  --blur-primary: blur(24px) saturate(195%);
+  --blur-elevated: blur(34px) saturate(215%);
 
   /* Layout */
   --sidebar-width: 268px;

@@ -38,7 +38,15 @@ export function AdminAnalyticsPage() {
             <AreaChart data={stats?.requests_by_month || []}>
               <XAxis dataKey="month" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
+              <Tooltip
+                contentStyle={{
+                  background: 'var(--glass-bg-elevated)',
+                  border: '1px solid var(--glass-border)',
+                  borderRadius: 14,
+                  backdropFilter: 'blur(20px)',
+                  color: 'var(--text-primary)',
+                }}
+              />
               <Area type="monotone" dataKey="count" stroke="#007AFF" fill="#007AFF" fillOpacity={0.18} />
             </AreaChart>
           </ResponsiveContainer>
@@ -51,7 +59,15 @@ export function AdminAnalyticsPage() {
             <BarChart data={stats?.requests_by_status || []}>
               <XAxis dataKey="status" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
+              <Tooltip
+                contentStyle={{
+                  background: 'var(--glass-bg-elevated)',
+                  border: '1px solid var(--glass-border)',
+                  borderRadius: 14,
+                  backdropFilter: 'blur(20px)',
+                  color: 'var(--text-primary)',
+                }}
+              />
               <Bar dataKey="count" fill="#0ea5e9" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

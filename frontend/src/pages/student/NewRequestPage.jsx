@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Send } from 'lucide-react';
 import { categoryService, requestApi, serviceDirectoryApi } from '../../services/domainServices';
@@ -6,9 +6,11 @@ import { useToast } from '../../context/ToastContext';
 import { extractApiError } from '../../utils/formatters';
 import { GlassButton, GlassCard, GlassInput } from '../../components/glass';
 
-export function NewRequestPage() {
+export function NewRequestPage({ draft, onCancel }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const locked = useRef(false);
+  const [key] = useState(() => crypto.randomUUID());
   const toast = useToast();
 
   const [categories, setCategories] = useState([]);
@@ -18,10 +20,10 @@ export function NewRequestPage() {
   const [error, setError] = useState('');
 
   const [form, setForm] = useState({
-    category: params.get('category') || '',
+    category: draft ? String(draft.category) : params.get('category') || '',
     service: params.get('service') || '',
-    subject: '',
-    description: '',
+    subject: draft?.subject || '',
+    description: draft?.description || '',
     priority: 'NORMAL',
   });
 
@@ -39,6 +41,8 @@ export function NewRequestPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (locked.current) return;
+    locked.current = true;
     setError('');
     setSubmitting(true);
     try {
@@ -48,13 +52,14 @@ export function NewRequestPage() {
       fd.append('subject', form.subject.trim());
       fd.append('description', form.description.trim());
       fd.append('priority', form.priority);
-      fd.append('idempotency_key', `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+      fd.append('idempotency_key', key);
       if (file) fd.append('file', file);
 
       const created = await requestApi.create(fd);
       toast.success(`Request ${created.reference_code} submitted!`);
       navigate(`/student/requests/${created.id}`);
     } catch (err) {
+      locked.current = false;
       setError(extractApiError(err, 'Could not submit request.'));
     } finally {
       setSubmitting(false);
@@ -67,10 +72,10 @@ export function NewRequestPage() {
         header={
           <div>
             <h2 className="text-section-heading" style={{ color: 'var(--text-primary)' }}>
-              Submit a Service Request
+              {draft ? 'Review your draft' : 'Submit a Service Request'}
             </h2>
             <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              All requests are private to your account and tracked with full status history.
+              {draft ? 'Add your building, room and issue details. Nothing is sent until you confirm.' : 'All requests are private to your account and tracked with full status history.'}
             </p>
           </div>
         }
@@ -141,8 +146,8 @@ export function NewRequestPage() {
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t" style={{ borderColor: 'var(--glass-border-subtle)' }}>
-            <GlassButton variant="secondary" onClick={() => navigate('/student/requests')}>
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t" style={{ borderColor: 'var(--glass-border-subtle)' }}>
+            <GlassButton type="button" disabled={submitting} variant="secondary" onClick={onCancel || (() => navigate('/student/requests'))}>
               Cancel
             </GlassButton>
             <GlassButton type="submit" loading={submitting}>

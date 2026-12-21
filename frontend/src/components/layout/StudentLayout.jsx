@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import { Outlet, useNavigate } from 'react-router-dom';
 import {
   Bell,
@@ -28,6 +29,7 @@ const STUDENT_NAV = [
   { group: 'Communication', to: '/student/notifications', label: 'Notifications', icon: Bell },
   { group: 'Communication', to: '/student/announcements', label: 'Announcements', icon: Megaphone },
   { group: 'Resources', to: '/student/faq', label: 'FAQs', icon: HelpCircle },
+  { group: "Resources", to: "/student/assistant", label: "CampusPilot AI", icon: Sparkles },
   { group: 'Resources', to: '/student/knowledge-base', label: 'Knowledge Base', icon: BookOpen },
 ];
 

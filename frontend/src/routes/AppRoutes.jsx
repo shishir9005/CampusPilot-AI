@@ -1,3 +1,4 @@
+import { AssistantPage } from "../pages/student/AssistantPage";
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from '../components/common/ProtectedRoute';
 import { StudentLayout } from '../components/layout/StudentLayout';
@@ -62,6 +63,7 @@ export function AppRoutes() {
           <Route path="announcements/:id" element={<AnnouncementsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="faq" element={<FAQPage />} />
+          <Route path="assistant" element={<AssistantPage />} />
           <Route path="knowledge-base" element={<KnowledgeBasePage />} />
           <Route path="profile" element={<StudentProfileCenterPage />} />
         </Route>

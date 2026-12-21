@@ -16,10 +16,10 @@ def select_quote(question, passages, *, groq_model=None, usage=None):
     provider = "groq" if groq_model else os.getenv("LLM_PROVIDER", "groq").strip().lower()
     if provider == "groq":
         host, path = "api.groq.com", "/openai/v1/chat/completions"
-        model = groq_model or os.getenv("GROQ_MODEL", GROQ_MODELS[0])
-        if model == GROQ_MODELS[0]:
+        model = groq_model or os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+        if model == "qwen/qwen3.8-27b":
             options = {"reasoning_effort": "none", "max_completion_tokens": 512}
-        elif model in GROQ_MODELS[1:]:
+        elif model in GROQ_MODELS:
             options = {"reasoning_effort": "low", "max_completion_tokens": 1024}
         else:
             raise Unavailable("Unsupported Groq model")

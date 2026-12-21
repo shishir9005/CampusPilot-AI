@@ -45,9 +45,9 @@ Choose one provider in the ignored `backend/.env`. Set only its key. Never commi
 |---|---|---|
 | LLM_PROVIDER | groq | openrouter |
 | Key variable | GROQ_API_KEY | OPENROUTER_API_KEY |
-| Model | GROQ_MODEL=qwen/qwen3.8-27b | OPENROUTER_MODEL=z-ai/glm-5.3:free |
+| Model | GROQ_MODEL=openai/gpt-oss-120b | OPENROUTER_MODEL=z-ai/glm-5.3:free |
 
-For GPT-OSS 20B, keep `LLM_PROVIDER=groq` and change only `GROQ_MODEL=openai/gpt-oss-20b`. It uses the same Groq key. Restore `GROQ_MODEL=qwen/qwen3.8-27b` for Qwen. GPT-OSS uses low reasoning effort with a 1,024-token completion budget. Qwen uses direct answers with a 512-token budget.
+For GPT-OSS 20B, keep `LLM_PROVIDER=groq` and change only `GROQ_MODEL=openai/gpt-oss-20b`. It uses the same Groq key. Use `GROQ_MODEL=qwen/qwen3.8-27b` for Qwen. GPT-OSS uses low reasoning effort with a 1,024-token completion budget. Qwen uses direct answers with a 512-token budget.
 
 Check Groq account limits before live use. The Groq model ID does not enforce a free billing plan. OpenRouter accepts only explicit :free IDs. There is no automatic provider switching.
 
@@ -57,7 +57,7 @@ One request asks for an exact quote or an empty object. Django checks the quote 
 
 ## Compare three Groq models
 
-1. Create a project key at [GroqCloud](https://console.groq.com/keys). Put it after `GROQ_API_KEY=` in the ignored `backend/.env`. Keep Qwen as default. To try a single alternative, set `GROQ_MODEL` to `openai/gpt-oss-20b` or `openai/gpt-oss-120b`. OpenRouter stays an explicit secondary provider.
+1. Create a project key at [GroqCloud](https://console.groq.com/keys). Put it after `GROQ_API_KEY=` in the ignored `backend/.env`. Keep GPT-OSS 120B as default. To try a single alternative, set `GROQ_MODEL` to `openai/gpt-oss-20b` or `qwen/qwen3.8-27b`. OpenRouter stays an explicit secondary provider.
 2. In the seeded backend with the same database settings as above, run `python manage.py benchmark_groq`. The offline check verifies matching published article bodies by SHA-256 and checks expected phrases. No key is needed.
 3. Run `python manage.py benchmark_groq --live` to send 33 requests to Groq. It overrides provider and model for each call without changing your settings. Allow about four minutes and check your account limits first. A provider or validation error stops the run.
 4. Review the quotes, elapsed seconds and reported total tokens per response. Each model gets the same ten single-passage questions and one unsupported price question. A point means the verified quote contains the expected phrase or the model declined the price question. Inspect relevance manually. This isolates quote selection from retrieval and tool calling. A perfect phrase score alone does not prove factual accuracy.

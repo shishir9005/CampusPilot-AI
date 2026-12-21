@@ -87,7 +87,7 @@ def test_demo_command(provider, monkeypatch):
 
 
 @pytest.mark.parametrize("name,host,path,key,model", [
-    (None, "api.groq.com", "/openai/v1/chat/completions", "g-test", "qwen/qwen3.8-27b"),
+    (None, "api.groq.com", "/openai/v1/chat/completions", "g-test", "openai/gpt-oss-120b"),
     ("openrouter", "openrouter.ai", "/api/v1/chat/completions", "o-test", "example/test:free"),
 ])
 def test_routing(monkeypatch, name, host, path, key, model):
@@ -110,7 +110,7 @@ def test_routing(monkeypatch, name, host, path, key, model):
         assert json.loads(body)["model"] == model
         assert "g-test" not in body and "o-test" not in body
         if not name:
-            assert json.loads(body)["reasoning_effort"] == "none"
+            assert json.loads(body)["reasoning_effort"] == "low"
 
 
 def test_no_implicit_switch(monkeypatch):
@@ -124,8 +124,8 @@ def test_no_implicit_switch(monkeypatch):
         client.assert_not_called()
 
 
-@pytest.mark.parametrize("model", ["openai/gpt-oss-20b", "openai/gpt-oss-120b"])
-def test_gpt_oss(monkeypatch, model):
+@pytest.mark.parametrize("model", ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"])
+def test_groq_options(monkeypatch, model):
     monkeypatch.setenv("LLM_PROVIDER", "groq")
     monkeypatch.setenv("GROQ_API_KEY", "g-test")
     monkeypatch.setenv("GROQ_MODEL", model)
@@ -140,8 +140,8 @@ def test_gpt_oss(monkeypatch, model):
         assert headers["Authorization"] == "Bearer g-test"
         payload = json.loads(body)
         assert payload["model"] == model
-        assert payload["reasoning_effort"] == "low"
-        assert payload["max_completion_tokens"] == 1024
+        assert payload["reasoning_effort"] == ("none" if model.startswith("qwen/") else "low")
+        assert payload["max_completion_tokens"] == (512 if model.startswith("qwen/") else 1024)
         response.status = 429
         with pytest.raises(Unavailable, match="429"):
             select_quote("AC?", ROWS)

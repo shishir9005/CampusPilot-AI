@@ -5,6 +5,11 @@ from django.core.management.base import BaseCommand, CommandError
 from .export_passages import preview
 
 
+# Demo calibration only. Similarity is not evidence for specific claims.
+MIN_SCORE = 0.25
+MAX_GAP = 0.10
+
+
 def rank(index, query_vectors, passages):
     import numpy as np
 
@@ -23,7 +28,12 @@ def rank(index, query_vectors, passages):
         raise CommandError("Expected normalized article vectors. Rebuild the index.")
     scores = query_vectors @ vectors.T
     for row in scores:
-        yield [(rows[i], float(row[i])) for i in np.argsort(-row, kind="stable")[:3]]
+        cutoff = max(MIN_SCORE, float(row.max()) - MAX_GAP)
+        yield [
+            (rows[i], float(row[i]))
+            for i in np.argsort(-row, kind="stable")[:3]
+            if row[i] >= cutoff
+        ]
 
 
 class Command(BaseCommand):
@@ -50,6 +60,8 @@ class Command(BaseCommand):
             queries = model.encode(questions, normalize_embeddings=True, convert_to_numpy=True)
             for question, hits in zip(questions, rank(index, queries, preview())):
                 self.stdout.write(question)
+                if not hits:
+                    self.stdout.write("No relevant passage found.")
                 for passage, score in hits:
                     self.stdout.write(
                         f"  {score:.3f} #{passage['id']}.{passage['part']} {passage['title']}"

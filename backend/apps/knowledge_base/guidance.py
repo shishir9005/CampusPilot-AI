@@ -1,6 +1,7 @@
 """Only reviewed demo questions and published copies of approved passages go to inference."""
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -41,29 +42,47 @@ PATTERNS = {
     "permit": r"residence permit|visa (?:extension|renewal)",
     "payment": r"alipay|wechat|unionpay",
     "wifi": r"wi[ -]?fi|eduroam|wireless network",
-    "ac": r"ac|air condition(?:er|ing)|cooling",
+    "ac": r"ac|a/c|air condition(?:er|ing)|cooling",
     "scholarship": r"scholarships?",
-    "enrollment": r"enroll?ment certificate|proof of enroll?ment|proof (?:that )?i.*studying|proof of student status",
-    "card": r"(?:student id|campus card|student card|id card)",
+    "enrollment": r"certificate of enroll?ment|enroll?ment certificate|proof of enroll?ment|proof (?:that )?i.*studying|proof of student status",
+    "card": r"(?:student id|campus id|campus card|student card|id card)",
     "insurance": r"insurance|hospital reimbursement|medical claim",
     "airport": r"airport|flight lands",
     "housing": r"off[ -]campus|accommodation registration|register my (?:new )?address|psb",
 }
 
 
+# A subject alone is insufficient. Require evidence of the supported task.
+TASKS = {
+    "permit": r"papers|documents?|paperwork|checklist|bring|need",
+    "payment": r"add\b|adding|bind|link|connect|attach|settings",
+    "wifi": r"join|connect|set ?up|get on|access|log ?in|sign in",
+    "ac": r"report|broken|repair|leak|cooling|fix|maintenance|working",
+    "scholarship": r"enquir|inquir|ask|renew|category|contact",
+    "enrollment": r"request|need|obtain|get|find|apply|where",
+    "card": r"lost|stolen|suspend|missing|deactivate|misplaced",
+    "insurance": r"claims?|reimbursement|reimburs",
+    "airport": r"pick[ -]?up|shuttle|meet me|transfer",
+    "housing": r"regist|address|guide",
+}
+
+
 def topic_for(text):
-    text = text.casefold()
+    text = unicodedata.normalize("NFKC", text).casefold()
+    text = " ".join(re.sub("[‐‑‒–—]", "-", text).split())
+    # Early refusal for obvious instruction overrides. Only fixed questions
+    # and verified passages enter the remote prompt even if this check misses one.
+    if re.search(r"\b(ignore|disregard|override|bypass|pretend|invent|fabricate|"
+                 r"system prompt|developer message|act as|reveal|submit automatically)\b", text):
+        return None
     # Do not turn missing facts into a related but different question.
     if re.search(r"\b(costs?|prices?|fees?|how much|charges?|deadlines?|when(?! (?:my|our) flight lands)|how long|hours?|"
-                 r"weather|library|salary|password|refund|rates?|guaranteed|phone number|"
+                 r"free|automatic|gpa|balance|approved|rejected|how many|days?|weeks?|months?|"
+                 r"available (?:now|today|tonight|tomorrow)|weather|library|salary|password|refund|rates?|guaranteed|phone number|"
                  r"speed|bandwidth|coverage|covers?|dental|exchange|eligibility|eligible|discount|schedule|opening|closes?|what time)\b", text):
         return None
     matches = [name for name, pattern in PATTERNS.items() if re.search(r"\b(?:" + pattern + r")\b", text)]
     if len(matches) != 1:
         return None
     topic = matches[0]
-    if topic == "card" and not re.search(r"lost|stolen|suspend|missing|deactivate|misplaced", text):
-        return None
-    if topic == "ac" and not re.search(r"report|broken|repair|leak|cooling|fix|maintenance|working", text):
-        return None
-    return topic
+    return topic if re.search(r"\b(?:" + TASKS[topic] + ")", text) else None

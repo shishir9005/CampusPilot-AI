@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   Cell,
+  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -70,6 +71,7 @@ export function AdminDashboard() {
                   ))}
                 </Pie>
                 <Tooltip />
+                <Legend wrapperStyle={{ fontSize: 11 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -78,8 +80,8 @@ export function AdminDashboard() {
         <GlassCard header={<h3 className="text-section-heading">Requests by Category</h3>}>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats?.requests_by_category || []}>
-                <XAxis dataKey="category" tick={{ fontSize: 10 }} interval={0} angle={-15} textAnchor="end" height={52} />
+              <BarChart data={stats?.requests_by_category || []} margin={{ left: 36, right: 16, top: 8, bottom: 24 }}>
+                <XAxis dataKey="category" tick={{ fontSize: 10 }} interval={0} angle={-15} textAnchor="end" height={56} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Bar dataKey="count" fill="#007AFF" radius={[8, 8, 0, 0]} />

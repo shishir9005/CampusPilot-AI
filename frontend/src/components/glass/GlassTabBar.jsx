@@ -41,7 +41,7 @@ export function GlassTabBar({
 
   return (
     <div
-      className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-full glass-subtle ${className}`}
+      className={`inline-flex items-center gap-1 p-1 rounded-full glass-subtle overflow-x-auto max-w-full ${className}`}
       role="tablist"
     >
       {tabs.map((tab) => {
@@ -53,7 +53,7 @@ export function GlassTabBar({
             role="tab"
             aria-selected={active}
             onClick={() => onChange && onChange(tab.value)}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-150"
+            className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 shrink-0"
             style={{
               background: active ? 'var(--accent-primary)' : 'transparent',
               color: active ? '#ffffff' : 'var(--text-secondary)',

@@ -11,7 +11,7 @@ const ICONS = {
 export function GlassToastStack({ toasts = [], onDismiss }) {
   if (!toasts.length) return null;
   return (
-    <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 w-[min(360px,calc(100vw-32px))]">
+    <div className="fixed bottom-24 md:bottom-5 right-4 z-[100] flex flex-col gap-2.5 w-[min(360px,calc(100vw-32px))]">
       {toasts.map((t) => {
         const { Icon, color } = ICONS[t.variant] || ICONS.info;
         return (

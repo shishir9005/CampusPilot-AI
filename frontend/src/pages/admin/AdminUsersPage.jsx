@@ -34,13 +34,21 @@ export function AdminUsersPage() {
   };
 
   const columns = [
-    { key: 'username', label: 'Username', render: (r) => <span className="font-semibold">{r.username}</span> },
-    { key: 'full_name', label: 'Full Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'nationality', label: 'Nationality' },
+    {
+      key: 'username',
+      label: 'User',
+      render: (r) => (
+        <div className="min-w-0">
+          <p className="font-semibold truncate">{r.full_name || r.username}</p>
+          <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>@{r.username}</p>
+        </div>
+      ),
+    },
+    { key: 'email', label: 'Email', render: (r) => <span className="text-xs break-all">{r.email}</span> },
+    { key: 'nationality', label: 'Nationality', render: (r) => <span className="whitespace-nowrap">{r.nationality || '—'}</span> },
     { key: 'role', label: 'Role', render: (r) => <GlassBadge status={r.role} /> },
     { key: 'is_active', label: 'Status', render: (r) => <GlassBadge status={r.is_active ? 'ACTIVE' : 'INACTIVE'} /> },
-    { key: 'date_joined', label: 'Joined', render: (r) => formatDate(r.date_joined) },
+    { key: 'date_joined', label: 'Joined', render: (r) => <span className="whitespace-nowrap text-xs">{formatDate(r.date_joined)}</span> },
     {
       key: 'actions',
       label: 'Action',

@@ -86,7 +86,7 @@ export function StudentDashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <GlassStatCard title="Total Requests" value={stats.total} icon={FileText} subtitle="All submissions" />
         <GlassStatCard title="Pending" value={stats.pending} icon={FilePlus2} accentColor="#f59e0b" subtitle="Awaiting review" />
-        <GlassStatCard title="In Progress" value={stats.active} icon={Compass} accentColor="#0ea5e9" subtitle="Under review / approved" />
+        <GlassStatCard title="In Progress" value={stats.active} icon={Compass} accentColor="#0ea5e9" subtitle="Active requests" />
         <GlassStatCard title="Unread Alerts" value={stats.unread} icon={Bell} accentColor="#ef4444" subtitle="Notifications" />
       </div>
 

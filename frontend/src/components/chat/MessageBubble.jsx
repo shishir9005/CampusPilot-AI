@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, FileText, Pause, Play, X } from 'lucide-react';
+import { Download, FileText, Pause, Phone, PhoneMissed, Play, X } from 'lucide-react';
 import { formatFileSize, formatRelativeTime } from '../../utils/formatters';
 import { getStickerById } from './stickers';
 
@@ -100,6 +100,22 @@ function VoicePlayer({ src, duration = 0, mine = false }) {
 export function MessageBubble({ message, mine, showSenderLabel = false }) {
   const [lightbox, setLightbox] = useState(false);
   const mtype = message.message_type || 'text';
+
+  if (mtype === 'call') {
+    const missed = /missed|declined/i.test(message.body || '');
+    return (
+      <div className="flex flex-col items-center my-1">
+        <div
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] font-medium glass-subtle"
+          style={{ color: missed ? 'var(--danger-solid)' : 'var(--text-secondary)' }}
+        >
+          {missed ? <PhoneMissed className="w-3.5 h-3.5" /> : <Phone className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />}
+          <span>{message.body || 'Audio call'}</span>
+          <span className="opacity-65">· {formatRelativeTime(message.created_at)}</span>
+        </div>
+      </div>
+    );
+  }
 
   if (mtype === 'sticker') {
     const sticker = getStickerById(message.sticker_id);

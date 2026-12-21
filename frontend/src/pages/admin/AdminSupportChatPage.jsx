@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Clock, Headphones, Loader2, MessageSquare } from 'lucide-react';
+import { Clock, Headphones, Loader2, MessageSquare, Phone } from 'lucide-react';
 import { supportChatApi } from '../../services/domainServices';
 import { useToast } from '../../context/ToastContext';
+import { useCall } from '../../context/CallContext';
 import { extractApiError, formatRelativeTime } from '../../utils/formatters';
 import { GlassBadge, GlassLoadingIndicator, GlassSearchBar, GlassTabBar } from '../../components/glass';
 import { SecureAvatar } from '../../components/common/SecureAvatar';
@@ -16,6 +17,7 @@ const FILTER_TABS = [
 
 export function AdminSupportChatPage() {
   const toast = useToast();
+  const { startCall } = useCall();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialStudentId = searchParams.get('student');
 
@@ -227,14 +229,32 @@ export function AdminSupportChatPage() {
                   </p>
                 </div>
               </div>
-              <GlassBadge
-                status="STUDENT"
-                label={
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> 7-day helpline
-                  </span>
-                }
-              />
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    startCall({
+                      targetStudentId: activeStudent.id,
+                      peerName: activeStudent.full_name || activeStudent.username,
+                      peerAvatar: activeStudent.avatar_url || '',
+                    })
+                  }
+                  title="Audio call student"
+                  aria-label="Audio call student"
+                  className="w-9 h-9 rounded-full glass-subtle flex items-center justify-center hover:opacity-85 transition"
+                  style={{ color: 'var(--accent-primary)' }}
+                >
+                  <Phone className="w-4 h-4" />
+                </button>
+                <GlassBadge
+                  status="STUDENT"
+                  label={
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> 7-day helpline
+                    </span>
+                  }
+                />
+              </div>
             </header>
 
             {/* Scrollable Message History */}

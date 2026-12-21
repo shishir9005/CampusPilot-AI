@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Clock, Headphones, Loader2, Minus, X } from 'lucide-react';
+import { Clock, Headphones, Loader2, Minus, Phone, X } from 'lucide-react';
 import { supportChatApi } from '../../services/domainServices';
 import { useToast } from '../../context/ToastContext';
+import { useCall } from '../../context/CallContext';
 import { extractApiError } from '../../utils/formatters';
 import { MessageBubble } from '../chat/MessageBubble';
 import { RichChatComposer } from '../chat/RichChatComposer';
 
 export function SupportHelplineWidget() {
   const toast = useToast();
+  const { startCall } = useCall();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -124,6 +126,15 @@ export function SupportHelplineWidget() {
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => startCall({ peerName: 'International Office Helpline' })}
+            className="p-1.5 rounded-full hover:bg-white/20 transition"
+            title="Start audio call"
+            aria-label="Start audio call"
+          >
+            <Phone className="w-4 h-4" />
+          </button>
           <button
             type="button"
             onClick={() => setOpen(false)}

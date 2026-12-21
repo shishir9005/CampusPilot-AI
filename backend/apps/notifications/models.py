@@ -68,6 +68,7 @@ class SupportMessage(models.Model):
         FILE = "file", "File"
         VOICE = "voice", "Voice"
         STICKER = "sticker", "Sticker"
+        CALL = "call", "Call"
 
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -109,3 +110,75 @@ class SupportMessage(models.Model):
     def __str__(self):
         role = "STAFF" if self.is_from_staff else "STUDENT"
         return f"[{role}/{self.message_type}] thread={self.student_id}: {(self.body or self.attachment_name or self.sticker_id)[:40]}"
+
+
+class CallSession(models.Model):
+    """WebRTC audio call signaling session backed by database polling."""
+
+    class Status(models.TextChoices):
+        RINGING = "ringing", "Ringing"
+        ACCEPTED = "accepted", "Accepted"
+        CONNECTED = "connected", "Connected"
+        DECLINED = "declined", "Declined"
+        MISSED = "missed", "Missed"
+        BUSY = "busy", "Busy"
+        ENDED = "ended", "Ended"
+
+    ACTIVE_STATUSES = {Status.RINGING, Status.ACCEPTED, Status.CONNECTED}
+    TERMINAL_STATUSES = {Status.DECLINED, Status.MISSED, Status.BUSY, Status.ENDED}
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="student_calls",
+    )
+    caller = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="outgoing_calls",
+    )
+    callee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="incoming_calls",
+    )
+    caller_is_staff = models.BooleanField(default=False)
+    status = models.CharField(
+        max_length=16, choices=Status.choices, default=Status.RINGING, db_index=True
+    )
+    sdp_offer = models.TextField(blank=True, default="")
+    sdp_answer = models.TextField(blank=True, default="")
+    duration_seconds = models.PositiveIntegerField(default=0)
+    logged_to_chat = models.BooleanField(default=False)
+    started_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    answered_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "notifications_call_session"
+        ordering = ["-started_at"]
+        indexes = [
+            models.Index(fields=["student", "status"], name="idx_call_stu_status"),
+            models.Index(fields=["status", "started_at"], name="idx_call_status_dt"),
+        ]
+
+    def __str__(self):
+        return f"Call#{self.id} student={self.student_id} [{self.status}]"
+
+
+class CallIceCandidate(models.Model):
+    call = models.ForeignKey(
+        CallSession, on_delete=models.CASCADE, related_name="ice_candidates"
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE
+    )
+    candidate = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "notifications_call_ice"
+        ordering = ["id"]

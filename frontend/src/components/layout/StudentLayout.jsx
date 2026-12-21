@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { GlassNavbar, GlassSidebar, GlassTabBar } from '../glass';
 import { SupportHelplineWidget } from '../common/SupportHelplineWidget';
+import { CallProvider } from '../../context/CallContext';
 
 const STUDENT_NAV = [
   { group: 'Overview', to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true },
@@ -48,16 +49,18 @@ export function StudentLayout({ title = 'Student Portal', subtitle = 'Internatio
   };
 
   return (
-    <div className="h-screen overflow-hidden flex gap-4">
-      <GlassSidebar items={STUDENT_NAV} role="STUDENT" onLogout={handleLogout} />
-      <main className="flex-1 min-w-0 h-full overflow-y-auto p-4 md:pl-0 pb-24 md:pb-8 space-y-5">
-        <GlassNavbar title={title} subtitle={subtitle} />
-        <div className="animate-glass-in">
-          <Outlet />
-        </div>
-      </main>
-      <GlassTabBar mode="dock" tabs={MOBILE_DOCK} />
-      <SupportHelplineWidget />
-    </div>
+    <CallProvider>
+      <div className="h-screen overflow-hidden flex gap-4">
+        <GlassSidebar items={STUDENT_NAV} role="STUDENT" onLogout={handleLogout} />
+        <main className="flex-1 min-w-0 h-full overflow-y-auto p-4 md:pl-0 pb-24 md:pb-8 space-y-5">
+          <GlassNavbar title={title} subtitle={subtitle} />
+          <div className="animate-glass-in">
+            <Outlet />
+          </div>
+        </main>
+        <GlassTabBar mode="dock" tabs={MOBILE_DOCK} />
+        <SupportHelplineWidget />
+      </div>
+    </CallProvider>
   );
 }

@@ -443,3 +443,36 @@ def test_support_chat_rich_media_all_5_types(admin_user, student_a):
     threads = c_admin.get("/api/v1/admin/support-chat/threads/")
     match = [t for t in threads.data if t["student_id"] == student_a.id][0]
     assert "Sticker" in match["last_message_body"]
+
+
+@pytest.mark.django_db
+def test_webrtc_call_signaling_and_chat_log(admin_user, student_a, student_b):
+    from apps.notifications.models import SupportMessage
+
+    c_a = auth_client(student_a)
+    c_b = auth_client(student_b)
+    c_admin = auth_client(admin_user)
+
+    # Student starts outgoing audio call
+    started = c_a.post("/api/v1/calls/start/", {"sdp_offer": "v=0 offer"}, format="json")
+    assert started.status_code == 201
+    call_id = started.data["id"]
+
+    # Admin sees incoming call; Student B does NOT
+    assert c_admin.get("/api/v1/calls/active/").data["incoming_call"]["id"] == call_id
+    assert c_b.get("/api/v1/calls/active/").data["incoming_call"] is None
+    assert c_b.get(f"/api/v1/calls/{call_id}/").status_code == 404
+
+    # ICE candidate exchange
+    assert c_a.post(f"/api/v1/calls/{call_id}/ice/", {"candidate": {"candidate": "a=ice1"}}, format="json").status_code == 201
+    assert len(c_admin.get(f"/api/v1/calls/{call_id}/").data["remote_candidates"]) == 1
+
+    # Admin answers with SDP answer
+    ans = c_admin.post(f"/api/v1/calls/{call_id}/answer/", {"sdp_answer": "v=0 answer"}, format="json")
+    assert ans.status_code == 200
+    assert ans.data["status"] == "accepted"
+
+    # End call logs WhatsApp-style call bubble in SupportMessage
+    ended = c_a.post(f"/api/v1/calls/{call_id}/end/", {"status": "ended", "duration_seconds": 95}, format="json")
+    assert ended.status_code == 200
+    assert SupportMessage.objects.filter(student=student_a, message_type="call").exists()

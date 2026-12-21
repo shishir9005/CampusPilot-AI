@@ -34,6 +34,8 @@ def _preview_for_message(msg_dict):
         return "🎤 Voice message"
     if mtype == "sticker":
         return "✨ Sticker"
+    if mtype == "call":
+        return body or "Audio call"
     return body
 
 

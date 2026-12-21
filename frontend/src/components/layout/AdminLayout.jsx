@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { supportChatApi } from '../../services/domainServices';
 import { GlassNavbar, GlassSidebar, GlassTabBar } from '../glass';
+import { CallProvider } from '../../context/CallContext';
 
 const BASE_ADMIN_NAV = [
   { to: '/admin/dashboard', label: 'Executive Dashboard', icon: LayoutDashboard, exact: true },
@@ -80,39 +81,41 @@ export function AdminLayout({ title = 'Admin Console', subtitle = 'International
   };
 
   return (
-    <div className="h-screen overflow-hidden flex gap-4">
-      <GlassSidebar items={navItems} role="ADMIN" onLogout={handleLogout} />
-      <main className="flex-1 min-w-0 h-full overflow-y-auto flex flex-col gap-4 p-4 md:pl-0 pb-24 md:pb-6">
-        <GlassNavbar
-          title={title}
-          subtitle={subtitle}
-          actions={
-            <Link
-              to="/admin/support-chat"
-              title="Messenger"
-              aria-label="Open Messenger"
-              className={`relative w-9 h-9 rounded-full flex items-center justify-center hover:opacity-85 transition ${
-                messengerActive ? 'glass-active-pill' : 'glass-subtle'
-              }`}
-              style={messengerActive ? undefined : { color: 'var(--text-primary)' }}
-            >
-              <MessageCircle className="w-4 h-4" />
-              {unreadChat > 0 && (
-                <span
-                  className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
-                  style={{ background: 'var(--danger-solid)' }}
-                >
-                  {unreadChat > 99 ? '99+' : unreadChat}
-                </span>
-              )}
-            </Link>
-          }
-        />
-        <div className="flex-1 min-h-0 animate-glass-in">
-          <Outlet />
-        </div>
-      </main>
-      <GlassTabBar mode="dock" tabs={MOBILE_DOCK} />
-    </div>
+    <CallProvider>
+      <div className="h-screen overflow-hidden flex gap-4">
+        <GlassSidebar items={navItems} role="ADMIN" onLogout={handleLogout} />
+        <main className="flex-1 min-w-0 h-full overflow-y-auto flex flex-col gap-4 p-4 md:pl-0 pb-24 md:pb-6">
+          <GlassNavbar
+            title={title}
+            subtitle={subtitle}
+            actions={
+              <Link
+                to="/admin/support-chat"
+                title="Messenger"
+                aria-label="Open Messenger"
+                className={`relative w-9 h-9 rounded-full flex items-center justify-center hover:opacity-85 transition ${
+                  messengerActive ? 'glass-active-pill' : 'glass-subtle'
+                }`}
+                style={messengerActive ? undefined : { color: 'var(--text-primary)' }}
+              >
+                <MessageCircle className="w-4 h-4" />
+                {unreadChat > 0 && (
+                  <span
+                    className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
+                    style={{ background: 'var(--danger-solid)' }}
+                  >
+                    {unreadChat > 99 ? '99+' : unreadChat}
+                  </span>
+                )}
+              </Link>
+            }
+          />
+          <div className="flex-1 min-h-0 animate-glass-in">
+            <Outlet />
+          </div>
+        </main>
+        <GlassTabBar mode="dock" tabs={MOBILE_DOCK} />
+      </div>
+    </CallProvider>
   );
 }

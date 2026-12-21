@@ -89,6 +89,16 @@ export const supportChatApi = {
   },
 };
 
+export const callApi = {
+  start: (payload) => apiClient.post('/calls/start/', payload).then((r) => r.data),
+  pollActive: () => apiClient.get('/calls/active/').then((r) => r.data),
+  get: (id) => apiClient.get(`/calls/${id}/`).then((r) => r.data),
+  answer: (id, sdp_answer) => apiClient.post(`/calls/${id}/answer/`, { sdp_answer }).then((r) => r.data),
+  sendIce: (id, candidate) => apiClient.post(`/calls/${id}/ice/`, { candidate }).then((r) => r.data),
+  end: (id, status = 'ended', duration_seconds = 0) =>
+    apiClient.post(`/calls/${id}/end/`, { status, duration_seconds }).then((r) => r.data),
+};
+
 export const knowledgeBaseApi = {
   listFaqs: (params) => apiClient.get('/faqs/', { params }).then((r) => r.data),
   createFaq: (payload) => apiClient.post('/faqs/', payload).then((r) => r.data),

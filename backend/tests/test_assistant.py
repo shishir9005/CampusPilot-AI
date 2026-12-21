@@ -57,7 +57,8 @@ def test_withdrawal(category, settings, tmp_path):
     assert not search_guidance("cooling")["sources"]
 
 
-def test_real_stdio(tmp_path, monkeypatch):
+@pytest.mark.parametrize("module", ["config.settings.dev", "config.settings.prod"])
+def test_real_stdio(tmp_path, monkeypatch, module):
     pytest.importorskip("mcp")
     from apps.assistant.client import tool_session
 
@@ -88,5 +89,8 @@ KnowledgeArticle.objects.create(category=c, title="Cooling", body="AC repair", s
             with pytest.raises(PermissionDenied):
                 await call("prepare_request", {})
 
+    monkeypatch.setenv("DJANGO_SETTINGS_MODULE", module)
+    monkeypatch.delenv("DJANGO_SECRET_KEY", raising=False)
     asyncio.run(exercise())
+    monkeypatch.setenv("DJANGO_SETTINGS_MODULE", "config.settings.dev")
     manage("shell", "-c", "from apps.requests.models import ServiceRequest; assert not ServiceRequest.objects.exists()")

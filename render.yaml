@@ -2,6 +2,7 @@ services:
   - type: web
     name: campuspilot-backend
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: "bash build.sh"
     startCommand: "bash start.sh"
@@ -23,6 +24,12 @@ services:
         value: "0"
       - key: ENABLE_EMBEDDINGS
         value: "1"
+      - key: REVIEWED_INDEX_ONLY
+        value: "1"
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
       - key: GROQ_API_KEY
         sync: false
       - key: DATABASE_URL

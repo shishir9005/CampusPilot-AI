@@ -20,10 +20,10 @@ if [[ "${SEED_DEMO:-0}" == 1 ]]; then
   python manage.py seed_demo_data
   python manage.py seed_demo_articles
 fi
-if [[ "${ENABLE_EMBEDDINGS:-1}" == 1 ]]; then
+if [[ "${ENABLE_EMBEDDINGS:-1}" == 1 && "${REVIEWED_INDEX_ONLY:-0}" != 1 ]]; then
   python manage.py export_passages
   if python -c 'import json,sys; sys.exit(not json.load(open(".rag/passages.json")))'; then
     python embed_articles.py
   fi
 fi
-exec python -m gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-8000}" --workers 2 --timeout 105
+exec python -m gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-8000}" --workers "${WEB_CONCURRENCY:-1}" --timeout 105

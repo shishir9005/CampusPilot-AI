@@ -55,7 +55,11 @@ Configure the frontend variable on Vercel:
 
 Use a single backend instance with a persistent database. Set the backend hostname without a scheme in DJANGO_ALLOWED_HOSTS. Set the frontend HTTPS origin in both origin lists. Configure the frontend with the backend HTTPS URL ending in /api/v1. Set the Groq key only on the backend.
 
-The build installs MCP and caches MiniLM. Startup runs migrations and indexes published passages before Gunicorn starts. Ensure the host retains the build directory including .hf-cache. Set ENABLE_EMBEDDINGS=0 at both build and runtime for a lower resource keyword deployment. Rebuild after article changes.
+The Render blueprint selects the free plan, one Gunicorn worker, Groq GPT-OSS 120B and REVIEWED_INDEX_ONLY=1. The build embeds the ten reviewed guides and fixed queries with MiniLM. Keep .rag/reviewed_vectors.npz in the build output. The server matches vectors to exact published titles and passages. Edited or withdrawn copies cannot supply an AI answer. Rebuild after changing the reviewed guides. On an empty database, seed the demo records before testing answers.
+
+Unrecognized questions use local keyword retrieval in this mode. A missing model key permits local references and manual submission. Missing vectors trigger keyword retrieval. Set ENABLE_EMBEDDINGS=0 at both build and runtime for keyword search only. For a larger host, REVIEWED_INDEX_ONLY=0 restores startup indexing of all published passages and on-demand encoding. Keep both settings consistent between build and startup.
+
+Before release, verify /api/v1/health/ over HTTPS and test a cited answer, draft, cancellation and confirmed submission on the hosted site. Inspect memory during concurrent requests and after a cold start. Check persistence after restart using an external database and private object storage.
 
 For the first launch on an empty fictional demo database, set SEED_DEMO=1 and supply distinct private INIT_ADMIN_PASSWORD and DEMO_STUDENT_PASSWORD values. This creates student_demo and disables password login for the second sample student. Switch SEED_DEMO back to 0 after initialization to preserve later edits. Existing passwords are not reset by seeding. Keep credentials in the hosting environment.
 

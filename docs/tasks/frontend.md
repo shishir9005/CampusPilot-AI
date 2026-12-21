@@ -1,31 +1,16 @@
-# Frontend and UI · @mdmehedih148 · Day 1 assignment
+# 2. Mohammad Shakib — Frontend and UI
 
-**Due by the end of the first day.** Review [F01–F09 and N03](../SRS.md), the [wireframes](../wireframes.svg) and [API proposal](../api.md). Your first deliverable is a Markdown review in docs/frontend-review.md.
+Track [Issue #1](https://github.com/shishir9005/CampusPilot-AI/issues/1). SHISHIR owns the assistant page and its integration. Coordinate shared changes to the request form and authentication with him.
 
-1. Map sign-in, registration, dashboard, announcements, knowledge centre, requests, assistant and management to a route, permitted roles and API operations.
-2. Sketch the sign-in to announcements journey. Label each form field and show what the user sees during loading, after success, for an empty list and on a failed login.
-3. Specify which actions appear for a student's pending ticket, a resolved ticket and an administrator. Explain where a student reviews and confirms a draft.
-4. Check the layouts at planned widths of 1280 and 390 pixels. Describe how navigation, long titles and action buttons should wrap. List any missing response fields for the backend member.
+## Remaining portal checks
 
-## First pull request
+- [ ] F05. Allow a student to edit the subject and description of an owned pending ticket. Verify the changes after refresh and hide editing after processing begins.
+- [ ] F06. Add a handler selector to the admin request details. Send `assigned_to` through the existing update API. Verify the selected administrator persists and assigning a student is rejected.
+- [ ] F04. Add a category selector alongside knowledge search. Check category and search together, clearing filters and empty results.
+- [ ] N01. Align the Axios client and authentication context with the [SRS](../SRS.md) requirement for in-memory tokens. Verify sign-in, refresh, reload and logout together.
+- [ ] N03. Distinguish failed network requests from empty lists in announcements and knowledge search. Offer retry.
+- [ ] N09. At 390 and 1280 px, record student search, draft review, cancellation, confirmation, staff reply and the student's view of the reply. Check field errors and long titles.
 
-Include a mobile test plan. Show how a student can review, cancel or explicitly confirm a draft and how staff can reply at 390 px. Plan matching 1280 px checks and screenshots with QA.
+## Handoff
 
-After the [clone steps](../../README.md), run the first two commands. Write your review, then run the remaining commands.
-
-    git fetch origin
-    git switch docs/frontend-review
-    git add docs/frontend-review.md
-    git diff --cached
-    git commit -m "Map portal screens to roles and API actions"
-    git push -u origin docs/frontend-review
-
-Open a GitHub pull request into main. Request SHISHIR's review and flag API questions. The review is complete when each screen has a role and action, and the login journey covers failure and recovery.
-
-## After team agreement
-
-Start a fresh branch from updated main. Own frontend/ portal screens, navigation, styles, Vite config and dependencies. SHISHIR owns src/api.js and src/features/assistant/ within frontend. Coordinate the shared helper signature before coding.
-
-- First milestone. Replace frontend/.gitkeep with React 18, Vite, Ant Design and React Router using JavaScript. Proxy /api to http://127.0.0.1:8001. Connect sign-in, dashboard and the published announcement list through the shared Fetch helper. Keep session tokens in memory.
-- Next. Add registration, sign-out, content management, article search, category filters, requests and replies. Reuse forms. Hide staff actions from students. Mount the assistant component supplied by SHISHIR.
-- Acceptance. Show a real announcement after reload and sign-in, demonstrate error recovery and verify student and staff navigation at both widths. Attach screenshots and build results to the PR.
+Start a new branch from current main, for example `git switch -c frontend/portal-gaps origin/main` after fetching. Include the screen-to-route map, form states, build result and screenshots in the review. Request SHISHIR's review. Keep real uploads and credentials outside Git.

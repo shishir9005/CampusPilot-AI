@@ -53,7 +53,8 @@ npm.cmd run dev
 - **Team Plan:** [docs/team.md](docs/team.md)
 
 ## Collaboration Workflow
-Preserved from Phase 1: `SHISHIR` commits to `main` and reviews teammate PRs (`docs/frontend-review`, `docs/backend-review`, `docs/test-plan`). Review history with `git shortlog -sn --all` and `git log --oneline --graph --all`.
+1. **SHISHIR** — Project lead and AI engineer. Works on `main` and reviews pull requests.
+2. **Mohammad Shakib** — Frontend, backend and database. Opens pull requests from task branches based on current `main`.
 
 ## License
 Released under the [MIT License](LICENSE).

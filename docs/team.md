@@ -1,31 +1,21 @@
-# Team plan and contribution log
+# CampusPilot AI team
 
-Target 21–23 December 2026. The course allocates four academic hours to requirements and twelve to development. Use 24 December for critical fixes and defence if available. Confirm T-01 registration, the four-member arrangement and final ZIP naming with the instructor. The printed template assumes pairs.
+| No. | Member | Responsibilities | Tasks |
+|---|---|---|---|
+| 1 | SHISHIR (@shishir9005) | Project lead, AI engineering, assistant UI, integration and release | [Leader brief](tasks/leader.md) · [#3](https://github.com/shishir9005/CampusPilot-AI/issues/3) |
+| 2 | Mohammad Shakib (@Mohammad-Shakib-2004) | React portal, responsive UI, Django API and database | [Frontend](tasks/frontend.md) · [#1](https://github.com/shishir9005/CampusPilot-AI/issues/1) · [Backend](tasks/backend.md) · [#2](https://github.com/shishir9005/CampusPilot-AI/issues/2) |
 
-|No.|Owner|Phase 1 branch|Phase 1 deliverable|Later responsibility|
-|---|---|---|---|---|
-|1|SHISHIR (@shishir9005) · Project leader and AI engineer|`main`|[Review requirements, AI acceptance criteria and API agreement](tasks/leader.md) · [Issue #3](https://github.com/shishir9005/CampusPilot-AI/issues/3)|Architecture, shared frontend/src/api.js, backend/assistant/, frontend/src/features/assistant/, integration and release|
-|2|Mehedi (@mdmehedih148) · Frontend and UI|`docs/frontend-review`|[Review screens and forms](tasks/frontend.md) · [Issue #1](https://github.com/shishir9005/CampusPilot-AI/issues/1)|React portal, routing, forms, accessibility and responsive layout|
-|3|Shakib (@Mohammad-Shakib-2004) · Backend and database|`docs/backend-review`|[Review data and permissions](tasks/backend.md) · [Issue #2](https://github.com/shishir9005/CampusPilot-AI/issues/2)|Django accounts, portal API, migrations, database/schema.sql, seeds and backend tests|
-|4|QA and documentation member|`docs/test-plan`|Review the use cases against the SRS and open a PR for docs/test-plan.md with at least 15 expected outcomes|Fictional data review, independent testing, evidence, bug log and presentation|
+## Collaboration
 
-## Milestones
+SHISHIR works on `main` and reviews pull requests. Shakib starts each task on a fresh branch from current `origin/main` and opens a pull request. Use the new repository history when starting a branch.
 
-SHISHIR and Shakib own cloud deployment. Mehedi and QA own mobile responsiveness.
+Shakib verifies portal permissions and responsive screens. SHISHIR verifies the integrated student and staff workflows and maintains release evidence. Each reviews the other's results. Both share deployment, documentation and the presentation.
 
-- Day 1. Confirm each person can clone and push a branch. Review the two roles, ownership rules, six use cases and dictionary. SHISHIR commits directly to `main` and reviews teammate pull requests. Each teammate pushes their own branch and opens a documentation PR into `main`. SHISHIR records decisions and freezes API v1 after agreement. Keep implementation for the design and development sessions.
-- Day 2. Review ER relationships, architecture and wireframes. Integrate login and one announcement read first. Then add content and ticket CRUD. SHISHIR owns Sentence Transformers, NumPy retrieval, OpenRouter free-model tool selection, local MCP, orchestration, validation and evaluation. Keep the ordinary portal runnable without an AI key.
-- Day 3. Finish integration within the first two hours. Freeze features, verify both roles, run at least five unit tests and 15 functional cases, review ten answerable and three unsupported questions, rehearse the 10-minute demo and five-minute Q&A.
+## Contribution record
 
-## Integration agreements to review
+| Member | Examples from the repository |
+|---|---|
+| SHISHIR | Retrieval, model evaluation, MCP tools, orchestration, authenticated assistant, draft review and deployment setup. See [agent](../backend/apps/assistant/agent.py) and [assistant page](../frontend/src/pages/student/AssistantPage.jsx). |
+| Mohammad Shakib | Portal UI, account and request management, student profiles, dashboards, support chat and calling, Django services and database. See [portal implementation](https://github.com/shishir9005/CampusPilot-AI/commit/34388ac) and [support calling](https://github.com/shishir9005/CampusPilot-AI/commit/046174a). |
 
-Frontend uses Vite on port 5173 with /api proxied to Django on port 8001. SHISHIR owns the shared Fetch helper and token refresh. Backend owns the Django URL configuration and will mount the assistant route when ready. Frontend owns the route and navigation for the assistant screen. SHISHIR supplies the component. Coordinate changes to those shared boundaries in the PR.
-
-For 20 meaningful changes, plan work around real outputs. Examples include requirements review, permissions matrix, form specifications, test plan, API agreement, schema, seed data, registration, login, announcements, articles, requests, comments, navigation, search, ticket forms, assistant UI, retrieval, MCP, tool validation, evaluation and regression fixes.
-
-## Actual contributions
-
-Add a row after each reviewed change. Record only completed work. Each member should be able to explain the schema, API, interface and assistant.
-
-|Contributor|Date|PR or commit|Work verified|AI assistance used|
-|---|---|---|---|---|
+Link subsequent contributions to commits or pull requests and record verification results and AI assistance. Use fictional data for demonstrations.

@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.announcements",
     "apps.notifications",
     "apps.knowledge_base",
+    "apps.student_profiles",
 ]
 
 MIDDLEWARE = [
@@ -102,6 +103,11 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Strictly private storage for identity documents (NEVER exposed via public URL)
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+MAX_PROFILE_PHOTO_BYTES = 5 * 1024 * 1024  # 5 MB
+MAX_DOCUMENT_BYTES = 10 * 1024 * 1024      # 10 MB
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

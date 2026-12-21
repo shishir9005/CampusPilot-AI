@@ -20,6 +20,7 @@ class UserPublicSerializer(serializers.ModelSerializer):
             "role",
             "avatar_url",
             "bio",
+            "can_access_sensitive_docs",
             "is_active",
             "is_staff",
             "date_joined",
@@ -29,6 +30,7 @@ class UserPublicSerializer(serializers.ModelSerializer):
             "id",
             "username",
             "role",
+            "can_access_sensitive_docs",
             "is_active",
             "is_staff",
             "date_joined",
@@ -57,7 +59,7 @@ class StudentRegisterSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         initial = self.initial_data
         # Security: explicitly reject client-supplied privileged roles
-        for forbidden in ("role", "is_staff", "is_superuser"):
+        for forbidden in ("role", "is_staff", "is_superuser", "can_access_sensitive_docs"):
             if forbidden in initial:
                 raise serializers.ValidationError(
                     {forbidden: "Privileged role fields cannot be set during self-registration."}

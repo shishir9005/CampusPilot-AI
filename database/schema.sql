@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS `accounts_user` (
   `role` VARCHAR(16) NOT NULL DEFAULT 'STUDENT',
   `avatar_url` VARCHAR(500) NOT NULL DEFAULT '',
   `bio` TEXT NOT NULL,
+  `can_access_sensitive_docs` TINYINT(1) NOT NULL DEFAULT 0,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `is_staff` TINYINT(1) NOT NULL DEFAULT 0,
   `date_joined` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
@@ -292,6 +293,230 @@ CREATE TABLE IF NOT EXISTS `kb_platform_setting` (
   UNIQUE KEY `uq_kb_platform_setting_key` (`key`),
   CONSTRAINT `fk_setting_updated_by` FOREIGN KEY (`updated_by_id`)
     REFERENCES `accounts_user` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 7. INTERNATIONAL STUDENT PROFILE & SECURE DOCUMENT MANAGEMENT
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `sp_student_profile` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `profile_photo` VARCHAR(500) NULL,
+  `full_legal_name` VARCHAR(180) NOT NULL DEFAULT '',
+  `first_name` VARCHAR(80) NOT NULL DEFAULT '',
+  `middle_name` VARCHAR(80) NOT NULL DEFAULT '',
+  `last_name` VARCHAR(80) NOT NULL DEFAULT '',
+  `chinese_name` VARCHAR(80) NOT NULL DEFAULT '',
+  `gender` VARCHAR(24) NOT NULL DEFAULT '',
+  `date_of_birth` DATE NULL,
+  `nationality` VARCHAR(100) NOT NULL DEFAULT '',
+  `country_of_birth` VARCHAR(100) NOT NULL DEFAULT '',
+  `place_of_birth` VARCHAR(120) NOT NULL DEFAULT '',
+  `marital_status` VARCHAR(16) NOT NULL DEFAULT '',
+  `preferred_language` VARCHAR(40) NOT NULL DEFAULT 'English',
+  `alternative_email` VARCHAR(254) NOT NULL DEFAULT '',
+  `phone_country_code` VARCHAR(12) NOT NULL DEFAULT '+86',
+  `primary_phone` VARCHAR(40) NOT NULL DEFAULT '',
+  `alternative_phone` VARCHAR(40) NOT NULL DEFAULT '',
+  `wechat_id` VARCHAR(80) NOT NULL DEFAULT '',
+  `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sp_profile_user` (`user_id`),
+  CONSTRAINT `fk_sp_profile_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_passport_info` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `passport_number` VARCHAR(64) NOT NULL DEFAULT '',
+  `passport_type` VARCHAR(20) NOT NULL DEFAULT 'ORDINARY',
+  `issuing_country` VARCHAR(100) NOT NULL DEFAULT '',
+  `place_of_issue` VARCHAR(120) NOT NULL DEFAULT '',
+  `issue_date` DATE NULL,
+  `expiration_date` DATE NULL,
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sp_passport_user` (`user_id`),
+  CONSTRAINT `fk_sp_passport_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_visa_info` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `visa_category` VARCHAR(16) NOT NULL DEFAULT 'X1',
+  `visa_number` VARCHAR(64) NOT NULL DEFAULT '',
+  `visa_issue_date` DATE NULL,
+  `visa_expiration_date` DATE NULL,
+  `entry_date` DATE NULL,
+  `permitted_entries` VARCHAR(32) NOT NULL DEFAULT '',
+  `residence_permit_number` VARCHAR(64) NOT NULL DEFAULT '',
+  `residence_permit_issue_date` DATE NULL,
+  `residence_permit_expiration_date` DATE NULL,
+  `current_immigration_status` VARCHAR(80) NOT NULL DEFAULT '',
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sp_visa_user` (`user_id`),
+  CONSTRAINT `fk_sp_visa_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_student_address` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `address_type` VARCHAR(24) NOT NULL,
+  `country` VARCHAR(100) NOT NULL DEFAULT '',
+  `province_or_state` VARCHAR(120) NOT NULL DEFAULT '',
+  `city` VARCHAR(120) NOT NULL DEFAULT '',
+  `district` VARCHAR(120) NOT NULL DEFAULT '',
+  `street` VARCHAR(255) NOT NULL DEFAULT '',
+  `building_name` VARCHAR(120) NOT NULL DEFAULT '',
+  `apartment_or_room` VARCHAR(80) NOT NULL DEFAULT '',
+  `dormitory_name` VARCHAR(120) NOT NULL DEFAULT '',
+  `postal_code` VARCHAR(32) NOT NULL DEFAULT '',
+  `full_address` TEXT NOT NULL,
+  `registration_status` VARCHAR(40) NOT NULL DEFAULT '',
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sp_user_address_type` (`user_id`, `address_type`),
+  CONSTRAINT `fk_sp_address_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_emergency_contact` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `full_name` VARCHAR(150) NOT NULL,
+  `relationship` VARCHAR(64) NOT NULL,
+  `country` VARCHAR(100) NOT NULL DEFAULT '',
+  `phone_country_code` VARCHAR(12) NOT NULL DEFAULT '+86',
+  `primary_phone` VARCHAR(40) NOT NULL,
+  `alternative_phone` VARCHAR(40) NOT NULL DEFAULT '',
+  `email` VARCHAR(254) NOT NULL DEFAULT '',
+  `full_address` TEXT NOT NULL,
+  `is_primary` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `idx_sp_ec_user` (`user_id`),
+  CONSTRAINT `fk_sp_ec_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_academic_info` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `university_name` VARCHAR(180) NOT NULL DEFAULT '',
+  `university_student_id` VARCHAR(64) NOT NULL DEFAULT '',
+  `college_or_school` VARCHAR(180) NOT NULL DEFAULT '',
+  `department` VARCHAR(180) NOT NULL DEFAULT '',
+  `major` VARCHAR(180) NOT NULL DEFAULT '',
+  `degree_level` VARCHAR(64) NOT NULL DEFAULT '',
+  `program_name` VARCHAR(180) NOT NULL DEFAULT '',
+  `study_language` VARCHAR(60) NOT NULL DEFAULT 'English',
+  `enrollment_year` SMALLINT UNSIGNED NULL,
+  `expected_graduation_year` SMALLINT UNSIGNED NULL,
+  `current_academic_year` VARCHAR(32) NOT NULL DEFAULT '',
+  `current_semester` VARCHAR(32) NOT NULL DEFAULT '',
+  `academic_status` VARCHAR(40) NOT NULL DEFAULT 'Active',
+  `supervisor_name` VARCHAR(150) NOT NULL DEFAULT '',
+  `supervisor_email` VARCHAR(254) NOT NULL DEFAULT '',
+  `is_verified` TINYINT(1) NOT NULL DEFAULT 0,
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sp_academic_user` (`user_id`),
+  CONSTRAINT `fk_sp_academic_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_accommodation_info` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `arrival_date` DATE NULL,
+  `arrival_airport` VARCHAR(120) NOT NULL DEFAULT '',
+  `flight_number` VARCHAR(40) NOT NULL DEFAULT '',
+  `arrival_time` VARCHAR(40) NOT NULL DEFAULT '',
+  `accommodation_type` VARCHAR(60) NOT NULL DEFAULT 'On-Campus Dormitory',
+  `dorm_or_apartment_name` VARCHAR(150) NOT NULL DEFAULT '',
+  `building_number` VARCHAR(40) NOT NULL DEFAULT '',
+  `room_number` VARCHAR(40) NOT NULL DEFAULT '',
+  `accommodation_address` TEXT NOT NULL,
+  `check_in_date` DATE NULL,
+  `local_contact_number` VARCHAR(40) NOT NULL DEFAULT '',
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sp_accommodation_user` (`user_id`),
+  CONSTRAINT `fk_sp_accommodation_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_insurance_info` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `provider` VARCHAR(160) NOT NULL DEFAULT '',
+  `policy_number` VARCHAR(80) NOT NULL DEFAULT '',
+  `start_date` DATE NULL,
+  `expiration_date` DATE NULL,
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sp_insurance_user` (`user_id`),
+  CONSTRAINT `fk_sp_insurance_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_student_document` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `category` VARCHAR(32) NOT NULL,
+  `title` VARCHAR(180) NOT NULL DEFAULT '',
+  `file` VARCHAR(500) NOT NULL,
+  `original_name` VARCHAR(255) NOT NULL,
+  `file_size` INT UNSIGNED NOT NULL DEFAULT 0,
+  `content_type` VARCHAR(120) NOT NULL DEFAULT '',
+  `checksum_sha256` VARCHAR(64) NOT NULL DEFAULT '',
+  `status` VARCHAR(24) NOT NULL DEFAULT 'PENDING_VERIFICATION',
+  `rejection_reason` TEXT NOT NULL,
+  `expiration_date` DATE NULL,
+  `is_current` TINYINT(1) NOT NULL DEFAULT 1,
+  `uploaded_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `idx_sp_doc_user_cat_cur` (`user_id`, `category`, `is_current`),
+  KEY `idx_sp_doc_status` (`status`),
+  CONSTRAINT `fk_sp_doc_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_document_verification` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `document_id` BIGINT NOT NULL,
+  `reviewer_id` BIGINT NULL,
+  `status` VARCHAR(24) NOT NULL,
+  `reason` TEXT NOT NULL,
+  `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `idx_sp_doc_ver_doc` (`document_id`),
+  CONSTRAINT `fk_sp_doc_ver_doc` FOREIGN KEY (`document_id`) REFERENCES `sp_student_document` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sp_doc_ver_reviewer` FOREIGN KEY (`reviewer_id`) REFERENCES `accounts_user` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_profile_change_log` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `changed_by_id` BIGINT NULL,
+  `section` VARCHAR(64) NOT NULL,
+  `summary` VARCHAR(255) NOT NULL,
+  `changed_fields` JSON NOT NULL,
+  `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  KEY `idx_sp_changelog_user_dt` (`user_id`, `created_at`),
+  CONSTRAINT `fk_sp_changelog_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_sp_changelog_by` FOREIGN KEY (`changed_by_id`) REFERENCES `accounts_user` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sp_expiration_reminder_log` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT NOT NULL,
+  `doc_type` VARCHAR(40) NOT NULL,
+  `days_threshold` SMALLINT UNSIGNED NOT NULL,
+  `expiration_date` DATE NOT NULL,
+  `sent_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_sp_reminder_dedup` (`user_id`, `doc_type`, `days_threshold`, `expiration_date`),
+  CONSTRAINT `fk_sp_reminder_user` FOREIGN KEY (`user_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

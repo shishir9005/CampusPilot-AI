@@ -21,6 +21,7 @@ import { NotificationsPage } from '../pages/student/NotificationsPage';
 import { FAQPage } from '../pages/student/FAQPage';
 import { KnowledgeBasePage } from '../pages/student/KnowledgeBasePage';
 import { ProfilePage } from '../pages/student/ProfilePage';
+import { StudentProfileCenterPage } from '../pages/student/StudentProfileCenterPage';
 
 // Admin
 import { AdminDashboard } from '../pages/admin/AdminDashboard';
@@ -33,6 +34,7 @@ import { AdminAnnouncementsPage } from '../pages/admin/AdminAnnouncementsPage';
 import { AdminFAQsPage } from '../pages/admin/AdminFAQsPage';
 import { AdminArticlesPage } from '../pages/admin/AdminArticlesPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
+import { AdminStudentProfilesPage } from '../pages/admin/AdminStudentProfilesPage';
 import { AdminAuditLogsPage } from '../pages/admin/AdminAuditLogsPage';
 import { AdminSettingsPage } from '../pages/admin/AdminSettingsPage';
 
@@ -60,7 +62,7 @@ export function AppRoutes() {
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="faq" element={<FAQPage />} />
           <Route path="knowledge-base" element={<KnowledgeBasePage />} />
-          <Route path="profile" element={<ProfilePage />} />
+          <Route path="profile" element={<StudentProfileCenterPage />} />
         </Route>
       </Route>
 
@@ -78,6 +80,7 @@ export function AppRoutes() {
           <Route path="faqs" element={<AdminFAQsPage />} />
           <Route path="articles" element={<AdminArticlesPage />} />
           <Route path="users" element={<AdminUsersPage />} />
+          <Route path="students" element={<AdminStudentProfilesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="audit-logs" element={<AdminAuditLogsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />

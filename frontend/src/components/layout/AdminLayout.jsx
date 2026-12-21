@@ -25,6 +25,7 @@ const ADMIN_NAV = [
   { to: '/admin/announcements', label: 'Announcements', icon: Megaphone },
   { to: '/admin/faqs', label: 'FAQs', icon: HelpCircle },
   { to: '/admin/articles', label: 'KB Articles', icon: BookOpen },
+  { to: '/admin/students', label: 'Student Records', icon: Users },
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/notifications', label: 'Notifications', icon: Bell },
   { to: '/admin/audit-logs', label: 'Audit Logs', icon: Activity },

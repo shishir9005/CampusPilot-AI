@@ -30,6 +30,7 @@ urlpatterns = [
     path("api/v1/", include("apps.announcements.urls")),
     path("api/v1/", include("apps.notifications.urls")),
     path("api/v1/", include("apps.knowledge_base.urls")),
+    path("api/v1/", include("apps.student_profiles.urls")),
 ]
 
 if settings.DEBUG:

@@ -85,3 +85,50 @@ export const adminApi = {
   listSettings: () => apiClient.get('/settings/').then((r) => unwrapList(r.data)),
   updateSetting: (key, payload) => apiClient.patch(`/settings/${key}/`, payload).then((r) => r.data),
 };
+
+export const studentProfileApi = {
+  getMe: (reveal = false) =>
+    apiClient.get('/student-profile/me/', { params: reveal ? { reveal: 'true' } : {} }).then((r) => r.data),
+  updateSection: (section, payload) =>
+    apiClient.patch(`/student-profile/me/${section}/`, payload).then((r) => r.data),
+  uploadPhoto: (blob, filename = 'avatar.jpg') => {
+    const fd = new FormData();
+    fd.append('photo', blob, filename);
+    return apiClient
+      .post('/student-profile/me/photo/', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data);
+  },
+  removePhoto: () => apiClient.delete('/student-profile/me/photo/'),
+  fetchProtectedBlob: (url) => {
+    // Strip leading /api/v1 if present because apiClient already has baseURL
+    const normalized = url.replace(/^\/api\/v1/, '');
+    return apiClient.get(normalized, { responseType: 'blob' }).then((r) => r.data);
+  },
+  addEmergencyContact: (payload) =>
+    apiClient.post('/student-profile/me/emergency-contacts/', payload).then((r) => r.data),
+  updateEmergencyContact: (id, payload) =>
+    apiClient.patch(`/student-profile/me/emergency-contacts/${id}/`, payload).then((r) => r.data),
+  deleteEmergencyContact: (id) =>
+    apiClient.delete(`/student-profile/me/emergency-contacts/${id}/`),
+  uploadDocument: (category, file, { title = '', expiration_date = '' } = {}) => {
+    const fd = new FormData();
+    fd.append('category', category);
+    fd.append('file', file);
+    if (title) fd.append('title', title);
+    if (expiration_date) fd.append('expiration_date', expiration_date);
+    return apiClient
+      .post('/student-profile/me/documents/', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data);
+  },
+  deleteDocument: (id) => apiClient.delete(`/student-profile/me/documents/${id}/`),
+  // Admin
+  adminList: (params) => apiClient.get('/admin/student-profiles/', { params }).then((r) => r.data),
+  adminGet: (userId, reveal = false) =>
+    apiClient.get(`/admin/student-profiles/${userId}/`, { params: reveal ? { reveal: 'true' } : {} }).then((r) => r.data),
+  adminUpdateAcademic: (userId, payload) =>
+    apiClient.patch(`/admin/student-profiles/${userId}/`, payload).then((r) => r.data),
+  adminVerifyDocument: (docId, payload) =>
+    apiClient.post(`/admin/student-documents/${docId}/verify/`, payload).then((r) => r.data),
+  adminRunReminders: () =>
+    apiClient.post('/admin/student-profiles/run-reminders/').then((r) => r.data),
+};

@@ -1,4 +1,4 @@
-import { getInitials } from '../../utils/formatters';
+import { SecureAvatar } from '../common/SecureAvatar';
 import { GlassBadge } from './GlassBadge';
 
 export function GlassProfileCard({ user, className = '' }) {
@@ -6,14 +6,7 @@ export function GlassProfileCard({ user, className = '' }) {
   const displayName = user.full_name || user.username;
   return (
     <div className={`glass-surface rounded-[22px] p-5 flex items-center gap-4 ${className}`}>
-      <div
-        className="w-14 h-14 rounded-2xl flex items-center justify-center text-lg font-bold text-white shrink-0 shadow-sm"
-        style={{
-          background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
-        }}
-      >
-        {getInitials(displayName)}
-      </div>
+      <SecureAvatar name={displayName} photoEndpoint={user.avatar_url} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
           <h3 className="text-sm font-semibold truncate" style={{ color: 'var(--text-primary)' }}>

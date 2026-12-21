@@ -4,7 +4,7 @@ import { Bell, LogOut, Monitor, Moon, Sun, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useNotifications } from '../../hooks/useNotifications';
-import { getInitials } from '../../utils/formatters';
+import { SecureAvatar } from '../common/SecureAvatar';
 import { GlassDropdown } from './GlassDropdown';
 import { GlassNotification } from './GlassNotification';
 
@@ -129,14 +129,7 @@ export function GlassNavbar({ title, subtitle, actions }) {
                   type="button"
                   className="h-9 pl-1.5 pr-3 rounded-full glass-subtle flex items-center gap-2 hover:opacity-90 transition"
                 >
-                  <span
-                    className="w-7 h-7 rounded-full text-[11px] font-bold text-white flex items-center justify-center"
-                    style={{
-                      background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
-                    }}
-                  >
-                    {getInitials(user.full_name || user.username)}
-                  </span>
+                  <SecureAvatar name={user.full_name || user.username} photoEndpoint={user.avatar_url} size="sm" />
                   <span className="hidden sm:inline text-xs font-semibold max-w-[110px] truncate" style={{ color: 'var(--text-primary)' }}>
                     {user.full_name || user.username}
                   </span>

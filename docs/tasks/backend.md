@@ -1,4 +1,6 @@
-# Backend member · Day 1 assignment
+# Backend and database · @Mohammad-Shakib-2004 · Day 1 assignment
+
+Track your checklist in [Issue #2](https://github.com/shishir9005/CampusPilot-AI/issues/2). Coordinate the login and announcement response fields with [the frontend reviewer](https://github.com/shishir9005/CampusPilot-AI/issues/1). Phase 1 covers documentation only.
 
 **Due by the end of the first day.** Review [F01–F06 and N01–N02](../SRS.md), the [ER diagram](../er.svg) and [API proposal](../api.md). Your first deliverable is a Markdown review in docs/backend-review.md.
 
@@ -17,7 +19,7 @@ After the [clone steps](../../README.md), run the first command. Write your revi
     git commit -m "Review data relationships and role permissions"
     git push -u origin docs/backend-review
 
-Open a GitHub pull request into main. Request SHISHIR's review and flag decisions needed by the frontend member. The review is complete when all six entities and all three actor cases have explicit outcomes.
+Open a GitHub pull request into main. Include `Closes #2` in the description so GitHub closes the issue when the PR merges. Request SHISHIR's review and flag decisions needed by the frontend member. The review is complete when all six entities and all three actor cases have explicit outcomes.
 
 ## After team agreement
 

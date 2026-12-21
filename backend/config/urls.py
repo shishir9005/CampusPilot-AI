@@ -4,6 +4,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
+from apps.assistant.views import ask
 from drf_spectacular.views import (
     SpectacularAPIView,
     SpectacularRedocView,
@@ -17,6 +18,7 @@ def health_check(_request):
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/v1/assistant/ask/", ask, name="assistant-ask"),
     path("api/v1/health/", health_check, name="health-check"),
     # OpenAPI / Swagger Documentation
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

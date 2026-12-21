@@ -49,3 +49,19 @@ Authentication uses `Authorization: Bearer <access_jwt>` with automatic refresh 
   }
 }
 ```
+
+## CampusPilot AI
+
+The student page at `/student/assistant` calls `POST /api/v1/assistant/ask/` with the signed-in user's bearer token. Send a question of 1–500 characters. Choose one operation per call.
+
+| Input | Behavior |
+|---|---|
+| `{"question":"How do I report a broken dorm AC?"}` | Search published guidance. Expand a citation to read the excerpt. |
+| `{"question":"Broken dorm AC","prepare_draft":true}` | Students can request an editable AC repair draft. |
+| `{"question":"Check status","request_id":7}` | Fetch the current reference and status in Django. Students can access only their own requests. |
+
+The response contains actions, sources, nullable answer and nullable draft. Optional mode, notice and status describe the outcome. An empty answer with related sources means the student should check the cited material. Invalid inputs return 400, missing authentication 401, forbidden drafting 403 and hidden or missing tickets 404.
+
+Only approved AC and enrollment topics use standard model questions. Other questions search local content. Install the [MCP dependencies](mcp.md) and follow the [index and provider setup](embeddings.md) for model assistance. The basic web install supports local search and ticket status.
+
+Cancel discards the editable draft. Confirm sends the reviewed fields to `POST /api/v1/requests/` with a single idempotency key reused on retry. The assistant endpoint never submits a request.

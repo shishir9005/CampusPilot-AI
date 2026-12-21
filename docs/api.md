@@ -27,7 +27,7 @@ Use JSON under /api/ including trailing slash. Send Authorization bearer access 
 |PATCH requests/{id}/|partial draft, status and assigned_to admin only|pending owner or admin|200 ticket|
 |DELETE requests/{id}/|id|pending owner or admin|204|
 |POST requests/{id}/comments/|body|owner or admin|201 comment|
-|POST assistant/ask/|question, optional request_id|both|200 result|
+|POST assistant/ask/|question, optional request_id or prepare_draft|both|200 result|
 
 IDs are integers. Notice input has title, body and optional published boolean. Article adds category ID. Editorial output adds id, author and timestamps. Students see published only. Draft fields below. Comments contain id, body, author and created_at. Lists are plain arrays. 204 has no body.
 
@@ -35,13 +35,13 @@ IDs are integers. Notice input has title, body and optional published boolean. A
     {"category":1,"subject":"AC failure","description":"Demo Residence A, room 12"}
     201
     {"id":7,"student":2,"category":1,"subject":"AC failure","description":"Demo Residence A, room 12","assigned_to":null,"status":"pending","comments":[],"created_at":"2026-12-21T08:00:00Z","updated_at":"2026-12-21T08:00:00Z"}
-    POST assistant/ask/
+    POST /api/v1/assistant/ask/
     {"question":"What is the status?","request_id":7}
-    {"answer":"pending","sources":[],"trace":[{"tool":"get_request_status","transport":"python","duration_ms":2,"status":"ok","citations":[]}],"draft":null,"mode":"local","warnings":[]}
+    {"answer":null,"sources":[],"actions":["get_request_status"],"status":{"reference_code":"ISSP-DEMO0001","status":"PENDING"},"draft":null}
     400
     {"error":{"subject":["This field is required."]}}
 
-Sources contain id,title,excerpt. Modes local, retrieval-only or live. Draft is nullable. Confirm via ordinary POST only. Errors wrap field errors or detail in error. 400 invalid, 401 missing/expired credentials, 403 forbidden, 404 hidden/missing, 405 unsupported method, 500 unexpected failure. Example calls
+Sources contain id,title,excerpt. The optional mode describes semantic search or keyword fallback. Draft is nullable. Confirm via ordinary POST only. Errors wrap field errors or detail in error. 400 invalid, 401 missing/expired credentials, 403 forbidden, 404 hidden/missing, 405 unsupported method, 500 unexpected failure. Example calls
 
     curl -H "Authorization: Bearer $ACCESS" 'http://127.0.0.1:8001/api/articles/?search=dorm'
-    curl -H "Authorization: Bearer $ACCESS" -H 'Content-Type: application/json' -d '{"question":"Broken dorm AC"}' http://127.0.0.1:8001/api/assistant/ask/
+    curl -H "Authorization: Bearer $ACCESS" -H 'Content-Type: application/json' -d '{"question":"Broken dorm AC"}' http://127.0.0.1:8001/api/v1/assistant/ask/

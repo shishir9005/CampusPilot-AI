@@ -1,6 +1,14 @@
 # T-01 · International Student Service Portal | Software requirements specification
 
-International students need a single place to check campus instructions and follow up on a problem. CampusPilot connects published guidance to a private request and an administrator's reply. All example policies are fictional. Exclude payments, scraping, social features, deployment and training.
+## Project overview and scope
+
+CampusPilot AI is a web portal where international students can find campus announcements and guidance, submit private service requests and track their progress. Administrators maintain campus information and respond to requests.
+
+The AI assistant answers questions using published guidance, cites its sources, prepares editable request drafts and looks up request statuses within the signed-in user's permissions. Students can also fill in the request form manually. **Every submission requires the student's explicit confirmation.** Asking a question, preparing a draft or cancelling creates no ticket.
+
+The project includes authentication, role-based access, announcements, the knowledge centre and service request management. The AI work covers retrieval-augmented generation (RAG), tool selection by a single agent, MCP integration, orchestration and evaluation.
+
+The classroom demo uses fictional policies. Payments, social networking, automatic web scraping, model training or fine-tuning, multiple autonomous agents, paid inference, cloud deployment and unrelated campus modules are outside the scope.
 
 ## Actors and use cases
 ![Student and administrator goals](use-cases.svg)
@@ -9,7 +17,7 @@ International students need a single place to check campus instructions and foll
 |---|---|---|---|
 |UC1|Visitor without account|Register as student, sign in, reach dashboard|Duplicate username or invalid credentials show an error|
 |UC2|Signed-in student|Filter guidance by topic, read a matching published article|Show an empty result for no matches|
-|UC3|Student with broken AC|Ask for help, check quote, complete a draft, confirm once and see a pending ticket|Without inference, consult local sources and submit manually|
+|UC3|Student with broken AC|Check the cited guidance, complete the draft, review it and confirm submission to create one pending ticket|Cancelling creates no ticket. If AI is unavailable, complete the form manually and confirm submission.|
 |UC4|Student with a ticket|Edit or delete while pending, otherwise read status and replies|Another student's ID reveals nothing|
 |UC5|Administrator signed in|Create a notice or article, preview, edit, publish, withdraw or delete|Reject empty text|
 |UC6|Administrator with a queue|Open a ticket, reply, assign and change status|Reject assignment to a student|
@@ -19,10 +27,10 @@ International students need a single place to check campus instructions and foll
 2. F02 Show dashboard navigation after login. Hide management from students and deny direct privileged writes.
 3. F03 Allow administrators to create, list, read, edit, publish and delete announcements. Students see only published entries.
 4. F04 Apply F03 to knowledge articles with a required category. Filter by category and search title or body. Search announcements by text.
-5. F05 Create requests under the signed-in student only. List and show only owned records to students. Permit owner edits and deletion only while pending.
+5. F05 Create one pending request under the signed-in student's identity only after the student explicitly confirms submission. Prevent duplicate tickets from repeated clicks on the same submission. Students can list and view only their own requests and can edit or delete them only while pending.
 6. F06 Let administrators read, edit, assign, resolve and delete any request. Restrict comments to the owner and administrators.
 7. F07 Return up to three published excerpts with article IDs for supported questions. Decline unsupported guidance. Invalidate withdrawn content.
-8. F08 Permit a bounded assistant to search, check authorised status and prepare a validated draft. Show tool outcomes. Save only on separate explicit confirmation.
+8. F08 Allow the assistant to search published guidance, check authorised status and prepare an editable, validated draft. Show tool outcomes. The assistant cannot create a ticket. Present the draft for student review and use the ordinary request form for confirmation under F05.
 9. F09 Keep browsing and ordinary submission usable without a model, key or network. Identify fallback mode and failures.
 
 ## Non-functional acceptance criteria

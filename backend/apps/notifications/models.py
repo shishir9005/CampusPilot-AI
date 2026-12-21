@@ -1,3 +1,5 @@
+import os
+import uuid
 from datetime import timedelta
 
 from django.conf import settings
@@ -52,8 +54,20 @@ def default_support_expiry():
     return timezone.now() + timedelta(days=7)
 
 
+def support_attachment_path(instance, filename):
+    ext = os.path.splitext(filename or "")[1].lower() or ".bin"
+    return f"support_chat/student_{instance.student_id}/{uuid.uuid4().hex}{ext}"
+
+
 class SupportMessage(models.Model):
     """Instant student support helpline message with strict 7-day retention."""
+
+    class MessageType(models.TextChoices):
+        TEXT = "text", "Text"
+        IMAGE = "image", "Image"
+        FILE = "file", "File"
+        VOICE = "voice", "Voice"
+        STICKER = "sticker", "Sticker"
 
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -68,7 +82,18 @@ class SupportMessage(models.Model):
         related_name="sent_support_messages",
     )
     is_from_staff = models.BooleanField(default=False)
-    body = models.TextField(max_length=2000)
+    message_type = models.CharField(
+        max_length=16, choices=MessageType.choices, default=MessageType.TEXT
+    )
+    body = models.TextField(max_length=2000, blank=True, default="")
+    attachment = models.FileField(
+        upload_to=support_attachment_path, max_length=500, null=True, blank=True
+    )
+    attachment_name = models.CharField(max_length=255, blank=True, default="")
+    attachment_size = models.PositiveIntegerField(default=0)
+    mime_type = models.CharField(max_length=120, blank=True, default="")
+    voice_duration = models.PositiveIntegerField(default=0)
+    sticker_id = models.CharField(max_length=64, blank=True, default="")
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     expires_at = models.DateTimeField(default=default_support_expiry, db_index=True)
@@ -83,4 +108,4 @@ class SupportMessage(models.Model):
 
     def __str__(self):
         role = "STAFF" if self.is_from_staff else "STUDENT"
-        return f"[{role}] thread={self.student_id}: {self.body[:40]}"
+        return f"[{role}/{self.message_type}] thread={self.student_id}: {(self.body or self.attachment_name or self.sticker_id)[:40]}"

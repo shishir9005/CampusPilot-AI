@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Clock, Headphones, Loader2, Minus, Send, X } from 'lucide-react';
+import { Clock, Headphones, Loader2, Minus, X } from 'lucide-react';
 import { supportChatApi } from '../../services/domainServices';
 import { useToast } from '../../context/ToastContext';
-import { extractApiError, formatRelativeTime } from '../../utils/formatters';
+import { extractApiError } from '../../utils/formatters';
+import { MessageBubble } from '../chat/MessageBubble';
+import { RichChatComposer } from '../chat/RichChatComposer';
 
 export function SupportHelplineWidget() {
   const toast = useToast();
@@ -10,7 +12,6 @@ export function SupportHelplineWidget() {
   const [messages, setMessages] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const bottomRef = useRef(null);
 
@@ -53,26 +54,18 @@ export function SupportHelplineWidget() {
     }
   }, [open, messages.length]);
 
-  const handleSend = async (e) => {
-    e?.preventDefault();
-    const text = draft.trim();
-    if (!text || sending) return;
+  const handleSend = async (payload) => {
+    if (sending) return false;
     setSending(true);
     try {
-      const created = await supportChatApi.sendMessage(text);
+      const created = await supportChatApi.sendMessage(payload);
       setMessages((prev) => [...prev, created]);
-      setDraft('');
+      return true;
     } catch (err) {
       toast.error(extractApiError(err, 'Could not send message.'));
+      return false;
     } finally {
       setSending(false);
-    }
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
     }
   };
 
@@ -185,78 +178,20 @@ export function SupportHelplineWidget() {
             </p>
           </div>
         ) : (
-          messages.map((m) => {
-            const mine = !m.is_from_staff;
-            return (
-              <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-                <div
-                  className="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words shadow-sm"
-                  style={
-                    mine
-                      ? {
-                          background: 'var(--accent-gradient)',
-                          color: '#ffffff',
-                          borderBottomRightRadius: '6px',
-                        }
-                      : {
-                          background: 'var(--glass-bg-subtle)',
-                          color: 'var(--text-primary)',
-                          border: '1px solid var(--glass-border-subtle)',
-                          borderBottomLeftRadius: '6px',
-                        }
-                  }
-                >
-                  {!mine && (
-                    <p className="text-[10px] font-bold mb-0.5" style={{ color: 'var(--accent-primary)' }}>
-                      {m.sender_name || 'Support'}
-                    </p>
-                  )}
-                  {m.body}
-                </div>
-                <span className="text-[10px] mt-1 px-1" style={{ color: 'var(--text-muted)' }}>
-                  {formatRelativeTime(m.created_at)}
-                </span>
-              </div>
-            );
-          })
+          messages.map((m) => (
+            <MessageBubble
+              key={m.id}
+              message={m}
+              mine={!m.is_from_staff}
+              showSenderLabel
+            />
+          ))
         )}
         <div ref={bottomRef} />
       </div>
 
-      {/* Pinned Input Bar */}
-      <form
-        onSubmit={handleSend}
-        className="shrink-0 p-3 border-t flex items-center gap-2"
-        style={{ borderColor: 'var(--glass-border-subtle)', background: 'var(--glass-bg-subtle)' }}
-      >
-        <input
-          type="text"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Type your message..."
-          maxLength={2000}
-          disabled={sending}
-          className="flex-1 min-w-0 rounded-full px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-400/50"
-          style={{
-            background: 'var(--glass-bg-input)',
-            border: '1px solid var(--glass-border-subtle)',
-            color: 'var(--text-primary)',
-          }}
-        />
-        <button
-          type="submit"
-          disabled={!draft.trim() || sending}
-          aria-label="Send message"
-          className="w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 transition active:scale-95 disabled:opacity-50"
-          style={{
-            background: 'var(--accent-gradient)',
-            boxShadow: 'var(--accent-glow)',
-          }}
-        >
-          {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-        </button>
-      </form>
+      {/* Pinned Rich Composer */}
+      <RichChatComposer onSend={handleSend} sending={sending} placeholder="Type a message..." />
     </div>
   );
 }

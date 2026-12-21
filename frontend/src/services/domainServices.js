@@ -67,16 +67,26 @@ export const notificationApi = {
 export const supportChatApi = {
   getMessages: (markRead = false) =>
     apiClient.get('/support-chat/messages/', { params: markRead ? { mark_read: '1' } : {} }).then((r) => r.data),
-  sendMessage: (body) =>
-    apiClient.post('/support-chat/messages/', { body }).then((r) => r.data),
+  sendMessage: (payload) => {
+    const isForm = payload instanceof FormData;
+    const body = isForm ? payload : typeof payload === 'string' ? { body: payload } : payload;
+    return apiClient
+      .post('/support-chat/messages/', body, isForm ? { headers: { 'Content-Type': 'multipart/form-data' } } : {})
+      .then((r) => r.data);
+  },
   unreadCount: () =>
     apiClient.get('/support-chat/unread-count/').then((r) => r.data),
   adminThreads: () =>
     apiClient.get('/admin/support-chat/threads/').then((r) => r.data),
   adminGetThread: (studentId) =>
     apiClient.get(`/admin/support-chat/threads/${studentId}/`).then((r) => r.data),
-  adminReply: (studentId, body) =>
-    apiClient.post(`/admin/support-chat/threads/${studentId}/`, { body }).then((r) => r.data),
+  adminReply: (studentId, payload) => {
+    const isForm = payload instanceof FormData;
+    const body = isForm ? payload : typeof payload === 'string' ? { body: payload } : payload;
+    return apiClient
+      .post(`/admin/support-chat/threads/${studentId}/`, body, isForm ? { headers: { 'Content-Type': 'multipart/form-data' } } : {})
+      .then((r) => r.data);
+  },
 };
 
 export const knowledgeBaseApi = {

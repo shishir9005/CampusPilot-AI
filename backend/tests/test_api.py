@@ -396,3 +396,50 @@ def test_support_chat_isolation_reply_and_7_day_retention(admin_user, student_a,
     bodies = [m["body"] for m in res_after.data["messages"]]
     assert "Expired secret message" not in bodies
     assert not SupportMessage.objects.filter(body="Expired secret message").exists()
+
+
+@pytest.mark.django_db
+def test_support_chat_rich_media_all_5_types(admin_user, student_a):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    c_a = auth_client(student_a)
+    c_admin = auth_client(admin_user)
+
+    # 1. text
+    assert c_a.post("/api/v1/support-chat/messages/", {"body": "Hello!"}, format="json").status_code == 201
+    # 2. image
+    img = SimpleUploadedFile("snap.png", b"\x89PNG\r\n\x1a\nfake", content_type="image/png")
+    r_img = c_a.post("/api/v1/support-chat/messages/", {"message_type": "image", "attachment": img, "body": "My photo"}, format="multipart")
+    assert r_img.status_code == 201
+    assert r_img.data["attachment_url"].startswith("/media/")
+    # 3. file
+    doc = SimpleUploadedFile("form.pdf", b"%PDF-1.4\n%%EOF", content_type="application/pdf")
+    r_doc = c_a.post("/api/v1/support-chat/messages/", {"message_type": "file", "attachment": doc}, format="multipart")
+    assert r_doc.status_code == 201
+    assert r_doc.data["attachment_name"] == "form.pdf"
+    # 4. voice
+    aud = SimpleUploadedFile("note.webm", b"\x1a\x45\xdf\xa3fake", content_type="audio/webm")
+    r_aud = c_admin.post(
+        f"/api/v1/admin/support-chat/threads/{student_a.id}/",
+        {"message_type": "voice", "attachment": aud, "voice_duration": "12"},
+        format="multipart",
+    )
+    assert r_aud.status_code == 201
+    assert r_aud.data["voice_duration"] == 12
+    # 5. sticker
+    r_stk = c_admin.post(
+        f"/api/v1/admin/support-chat/threads/{student_a.id}/",
+        {"message_type": "sticker", "sticker_id": "greet_wave"},
+        format="json",
+    )
+    assert r_stk.status_code == 201
+    assert r_stk.data["sticker_id"] == "greet_wave"
+
+    # Disallowed extension returns 400 (never 500)
+    bad = SimpleUploadedFile("bad.exe", b"MZ", content_type="application/octet-stream")
+    assert c_a.post("/api/v1/support-chat/messages/", {"message_type": "file", "attachment": bad}, format="multipart").status_code == 400
+
+    # Admin thread preview shows WhatsApp-style Sticker label
+    threads = c_admin.get("/api/v1/admin/support-chat/threads/")
+    match = [t for t in threads.data if t["student_id"] == student_a.id][0]
+    assert "Sticker" in match["last_message_body"]

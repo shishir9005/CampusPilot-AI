@@ -252,3 +252,105 @@ def test_faq_and_article_view_counters_and_admin_stats(admin_user, student_a, sa
     assert stats.status_code == 200
     assert stats.data["kpis"]["total_faqs"] == 1
     assert stats.data["kpis"]["total_articles"] == 1
+
+
+@pytest.mark.django_db
+def test_admin_cannot_deactivate_self(admin_user):
+    c_admin = auth_client(admin_user)
+    res = c_admin.patch(f"/api/v1/admin/users/{admin_user.id}/", {"is_active": False}, format="json")
+    assert res.status_code == 400
+    admin_user.refresh_from_db()
+    assert admin_user.is_active is True
+
+
+@pytest.mark.django_db
+def test_csv_export_formula_injection_sanitized(admin_user, student_a, sample_category):
+    ServiceRequest.objects.create(
+        student=student_a,
+        category=sample_category,
+        subject="=HYPERLINK('http://evil.test')",
+        description="Formula injection test",
+    )
+    c_admin = auth_client(admin_user)
+    res = c_admin.get("/api/v1/requests/export-csv/")
+    assert res.status_code == 200
+    body = res.content.decode("utf-8")
+    assert "'=HYPERLINK" in body
+
+
+@pytest.mark.django_db
+def test_profile_update_and_change_password(api_client, student_a):
+    c_a = auth_client(student_a)
+    upd = c_a.patch("/api/v1/auth/me/", {"full_name": "Alice Updated", "nationality": "Malaysia"}, format="json")
+    assert upd.status_code == 200
+    assert upd.data["full_name"] == "Alice Updated"
+
+    bad = c_a.post(
+        "/api/v1/auth/change-password/",
+        {"current_password": "WrongPassword!", "new_password": "NewStrongPassword99!"},
+        format="json",
+    )
+    assert bad.status_code == 400
+
+    ok = c_a.post(
+        "/api/v1/auth/change-password/",
+        {
+            "current_password": "StudentPassword123!",
+            "new_password": "NewStrongPassword99!",
+            "new_password_confirm": "NewStrongPassword99!",
+        },
+        format="json",
+    )
+    assert ok.status_code == 200
+    login = api_client.post(
+        "/api/v1/auth/login/",
+        {"username": "student_a", "password": "NewStrongPassword99!"},
+        format="json",
+    )
+    assert login.status_code == 200
+
+
+@pytest.mark.django_db
+def test_file_upload_rejects_disallowed_extension(student_a, sample_category):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    c_a = auth_client(student_a)
+    bad_file = SimpleUploadedFile("payload.exe", b"MZ-fake", content_type="application/octet-stream")
+    res = c_a.post(
+        "/api/v1/requests/",
+        {
+            "category": sample_category.id,
+            "subject": "Bad upload",
+            "description": "Trying executable upload",
+            "file": bad_file,
+        },
+        format="multipart",
+    )
+    assert res.status_code == 400
+
+
+@pytest.mark.django_db
+def test_notifications_mark_read_and_all_read(student_a):
+    n1 = Notification.objects.create(recipient=student_a, title="N1", message="First")
+    Notification.objects.create(recipient=student_a, title="N2", message="Second")
+    c_a = auth_client(student_a)
+    assert c_a.get("/api/v1/notifications/unread-count/").data["unread_count"] == 2
+    assert c_a.post(f"/api/v1/notifications/{n1.id}/read/").status_code == 200
+    assert c_a.get("/api/v1/notifications/unread-count/").data["unread_count"] == 1
+    assert c_a.post("/api/v1/notifications/mark-all-read/").status_code == 200
+    assert c_a.get("/api/v1/notifications/unread-count/").data["unread_count"] == 0
+
+
+@pytest.mark.django_db
+def test_audit_log_recorded_on_admin_service_create(admin_user, sample_category):
+    c_admin = auth_client(admin_user)
+    res = c_admin.post(
+        "/api/v1/services/",
+        {"category": sample_category.id, "title": "New Audit Test Service", "description": "Testing audit trail."},
+        format="json",
+    )
+    assert res.status_code == 201
+    logs = c_admin.get("/api/v1/admin/audit-logs/")
+    assert logs.status_code == 200
+    items = logs.data["results"] if "results" in logs.data else logs.data
+    assert any(item["action"] == "SERVICE_CREATED" for item in items)

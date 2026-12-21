@@ -47,10 +47,21 @@ export function getInitials(name = '') {
 }
 
 export function extractApiError(err, fallback = 'Something went wrong. Please try again.') {
+  const status = err?.response?.status;
   const data = err?.response?.data;
-  if (!data) return err?.message || fallback;
+  if (!data) {
+    if (status === 500) {
+      return 'Server error (500): Please verify the Django backend server and database are running.';
+    }
+    return err?.message || fallback;
+  }
   const root = data.error || data;
-  if (typeof root === 'string') return root;
+  if (typeof root === 'string') {
+    if (root.includes('<!doctype') || root.includes('<html')) {
+      return `Server error (${status || 500}): Please check the Django backend logs and database connection.`;
+    }
+    return root;
+  }
   if (root.detail) return String(root.detail);
   const firstKey = Object.keys(root)[0];
   if (firstKey) {

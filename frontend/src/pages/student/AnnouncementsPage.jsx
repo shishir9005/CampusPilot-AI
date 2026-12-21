@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { Pin } from 'lucide-react';
 import { announcementApi } from '../../services/domainServices';
 import { GlassBadge, GlassCard, GlassLoadingIndicator, GlassSearchBar } from '../../components/glass';
@@ -6,6 +7,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { formatDateTime } from '../../utils/formatters';
 
 export function AnnouncementsPage() {
+  const { id } = useParams();
   const [items, setItems] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -29,8 +31,13 @@ export function AnnouncementsPage() {
         <EmptyState title="No announcements published" description="Check back later for campus updates." />
       ) : (
         <div className="space-y-4">
-          {items.map((a) => (
-            <GlassCard key={a.id}>
+          {items.map((a) => {
+            const highlighted = id && String(a.id) === String(id);
+            return (
+            <GlassCard
+              key={a.id}
+              className={highlighted ? 'ring-2 ring-sky-400' : ''}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <div className="flex items-center gap-2">
                   <GlassBadge status={a.priority} />
@@ -54,7 +61,8 @@ export function AnnouncementsPage() {
                 Posted by {a.author_name || 'International Office'}
               </p>
             </GlassCard>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { adminApi } from '../../services/domainServices';
 import { useToast } from '../../context/ToastContext';
 import { extractApiError, formatDate } from '../../utils/formatters';
 import { GlassBadge, GlassButton, GlassSearchBar, GlassTable } from '../../components/glass';
 
 export function AdminUsersPage() {
+  const { user: currentUser } = useAuth();
   const toast = useToast();
   const [rows, setRows] = useState([]);
   const [search, setSearch] = useState('');
@@ -42,11 +44,16 @@ export function AdminUsersPage() {
     {
       key: 'actions',
       label: 'Action',
-      render: (r) => (
-        <GlassButton variant={r.is_active ? 'secondary' : 'success'} size="sm" onClick={() => toggleActive(r)}>
-          {r.is_active ? 'Deactivate' : 'Activate'}
-        </GlassButton>
-      ),
+      render: (r) =>
+        currentUser && r.id === currentUser.id ? (
+          <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
+            Current user
+          </span>
+        ) : (
+          <GlassButton variant={r.is_active ? 'secondary' : 'success'} size="sm" onClick={() => toggleActive(r)}>
+            {r.is_active ? 'Deactivate' : 'Activate'}
+          </GlassButton>
+        ),
     },
   ];
 

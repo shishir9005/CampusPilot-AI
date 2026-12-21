@@ -22,7 +22,7 @@ class ServiceCategorySerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at", "service_count"]
         extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
 
-    def get_service_count(self, obj):
+    def get_service_count(self, obj) -> int:
         if hasattr(obj, "active_service_count"):
             return obj.active_service_count
         return obj.services.filter(is_active=True).count()

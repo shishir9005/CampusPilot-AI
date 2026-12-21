@@ -1,5 +1,6 @@
 import csv
 
+from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
 from rest_framework import status, viewsets
@@ -40,6 +41,8 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
     ordering_fields = ["created_at", "updated_at", "status", "priority"]
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return ServiceRequest.objects.none()
         user = self.request.user
         qs = ServiceRequest.objects.select_related(
             "student", "category", "service", "assigned_to"
@@ -85,44 +88,45 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         uploaded_file = serializer.validated_data.pop("file", None)
 
-        req_obj = serializer.save(
-            student=request.user,
-            status=ServiceRequest.Status.PENDING,
-            submitted_via="PORTAL",
-        )
-
-        if uploaded_file:
-            RequestAttachment.objects.create(
-                request=req_obj,
-                uploaded_by=request.user,
-                file=uploaded_file,
-                original_name=uploaded_file.name,
-                file_size=uploaded_file.size,
-                content_type=getattr(uploaded_file, "content_type", ""),
+        with transaction.atomic():
+            req_obj = serializer.save(
+                student=request.user,
+                status=ServiceRequest.Status.PENDING,
+                submitted_via="PORTAL",
             )
 
-        RequestStatusLog.objects.create(
-            request=req_obj,
-            changed_by=request.user,
-            from_status="",
-            to_status=ServiceRequest.Status.PENDING,
-            remark="Request submitted by student.",
-        )
+            if uploaded_file:
+                RequestAttachment.objects.create(
+                    request=req_obj,
+                    uploaded_by=request.user,
+                    file=uploaded_file,
+                    original_name=uploaded_file.name,
+                    file_size=uploaded_file.size,
+                    content_type=getattr(uploaded_file, "content_type", ""),
+                )
 
-        # Event-driven notifications
-        notify_user(
-            recipient=request.user,
-            title=f"Request Received ({req_obj.reference_code})",
-            message=f"Your request '{req_obj.subject}' has been submitted and is pending review.",
-            notification_type="REQUEST_SUBMITTED",
-            link_url=f"/student/requests/{req_obj.id}",
-        )
-        notify_admins(
-            title=f"New Request: {req_obj.reference_code}",
-            message=f"{request.user.full_name or request.user.username} submitted '{req_obj.subject}'.",
-            notification_type="REQUEST_SUBMITTED",
-            link_url=f"/admin/requests/{req_obj.id}",
-        )
+            RequestStatusLog.objects.create(
+                request=req_obj,
+                changed_by=request.user,
+                from_status="",
+                to_status=ServiceRequest.Status.PENDING,
+                remark="Request submitted by student.",
+            )
+
+            # Event-driven notifications
+            notify_user(
+                recipient=request.user,
+                title=f"Request Received ({req_obj.reference_code})",
+                message=f"Your request '{req_obj.subject}' has been submitted and is pending review.",
+                notification_type="REQUEST_SUBMITTED",
+                link_url=f"/student/requests/{req_obj.id}",
+            )
+            notify_admins(
+                title=f"New Request: {req_obj.reference_code}",
+                message=f"{request.user.full_name or request.user.username} submitted '{req_obj.subject}'.",
+                notification_type="REQUEST_SUBMITTED",
+                link_url=f"/admin/requests/{req_obj.id}",
+            )
 
         return Response(
             ServiceRequestDetailSerializer(req_obj, context={"request": request}).data,
@@ -253,8 +257,14 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="export-csv", permission_classes=[IsAdminRole])
     def export_csv(self, request):
+        def _safe_csv(val):
+            s = str(val or "")
+            if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+                return f"'{s}"
+            return s
+
         qs = self.filter_queryset(self.get_queryset())
-        response = HttpResponse(content_type="text/csv")
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="service_requests_export.csv"'
         writer = csv.writer(response)
         writer.writerow(
@@ -262,13 +272,13 @@ class ServiceRequestViewSet(viewsets.ModelViewSet):
         )
         for item in qs:
             writer.writerow([
-                item.reference_code,
-                item.student.full_name or item.student.username,
-                item.student.email,
-                item.category.name,
-                item.subject,
-                item.priority,
-                item.status,
+                _safe_csv(item.reference_code),
+                _safe_csv(item.student.full_name or item.student.username),
+                _safe_csv(item.student.email),
+                _safe_csv(item.category.name),
+                _safe_csv(item.subject),
+                _safe_csv(item.priority),
+                _safe_csv(item.status),
                 item.created_at.isoformat(),
                 item.updated_at.isoformat(),
             ])

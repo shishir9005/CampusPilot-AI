@@ -28,7 +28,7 @@ class RequestAttachmentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_file_url(self, obj):
+    def get_file_url(self, obj) -> str:
         request = self.context.get("request")
         if obj.file and hasattr(obj.file, "url"):
             return request.build_absolute_uri(obj.file.url) if request else obj.file.url
@@ -51,7 +51,7 @@ class RequestStatusLogSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    def get_changed_by_name(self, obj):
+    def get_changed_by_name(self, obj) -> str:
         if not obj.changed_by:
             return "System"
         return obj.changed_by.full_name or obj.changed_by.username
@@ -73,7 +73,7 @@ class RequestCommentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "author", "author_name", "author_role", "created_at"]
 
-    def get_author_name(self, obj):
+    def get_author_name(self, obj) -> str:
         if not obj.author:
             return "Deleted User"
         return obj.author.full_name or obj.author.username
@@ -112,10 +112,10 @@ class ServiceRequestListSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
-    def get_student_name(self, obj):
+    def get_student_name(self, obj) -> str:
         return obj.student.full_name or obj.student.username
 
-    def get_assigned_to_name(self, obj):
+    def get_assigned_to_name(self, obj) -> str:
         if not obj.assigned_to:
             return ""
         return obj.assigned_to.full_name or obj.assigned_to.username

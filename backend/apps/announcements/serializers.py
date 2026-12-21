@@ -24,7 +24,7 @@ class AnnouncementSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "author", "author_name", "created_at", "updated_at"]
 
-    def get_author_name(self, obj):
+    def get_author_name(self, obj) -> str:
         if not obj.author:
             return "International Office"
         return obj.author.full_name or obj.author.username

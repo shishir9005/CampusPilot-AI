@@ -1,5 +1,6 @@
 from django.db.models import Q
 from rest_framework import generics, status, views
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import TokenError
@@ -133,6 +134,11 @@ class AdminUserDetailView(generics.RetrieveUpdateAPIView):
 
     def perform_update(self, serializer):
         target = self.get_object()
+        if (
+            target.pk == self.request.user.pk
+            and serializer.validated_data.get("is_active") is False
+        ):
+            raise ValidationError({"is_active": "You cannot deactivate your own administrator account."})
         old_active = target.is_active
         updated = serializer.save()
         action = "USER_UPDATED"

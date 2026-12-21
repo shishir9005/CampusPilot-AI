@@ -148,6 +148,13 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "RequestStatusEnum": "apps.requests.models.ServiceRequest.Status",
+        "RequestPriorityEnum": "apps.requests.models.ServiceRequest.Priority",
+        "AnnouncementStatusEnum": "apps.announcements.models.Announcement.Status",
+        "AnnouncementPriorityEnum": "apps.announcements.models.Announcement.Priority",
+        "ArticleStatusEnum": "apps.knowledge_base.models.KnowledgeArticle.Status",
+    },
 }
 
 # CORS & CSRF

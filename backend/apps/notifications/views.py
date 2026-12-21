@@ -13,6 +13,8 @@ class NotificationListView(ListAPIView):
     serializer_class = NotificationSerializer
 
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Notification.objects.none()
         qs = Notification.objects.filter(recipient=self.request.user)
         unread_only = self.request.query_params.get("unread")
         if unread_only in ("true", "1"):

@@ -47,6 +47,7 @@ Configure the frontend variable on Vercel:
 - `VITE_API_BASE_URL=https://<your-backend-domain>/api/v1`
 
 ## 3. Cloud Build & Start Commands (Backend)
+- Included deployment manifests: [backend/Procfile](../backend/Procfile) and [render.yaml](../render.yaml) (with `/api/v1/health/` health check).
 - **Root Directory:** `backend`
 - **Build Command:** `./build.sh`
-- **Start Command:** `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+- **Start Command:** `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2`

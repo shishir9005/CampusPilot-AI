@@ -1,3 +1,5 @@
+from django.db.models import Q
+
 from apps.accounts.models import User
 
 from .models import Notification
@@ -14,7 +16,9 @@ def notify_user(recipient, title, message, notification_type="SYSTEM", link_url=
 
 
 def notify_admins(title, message, notification_type="REQUEST_SUBMITTED", link_url=""):
-    admins = User.objects.filter(is_active=True).filter(role=User.Role.ADMIN)
+    admins = User.objects.filter(is_active=True).filter(
+        Q(role=User.Role.ADMIN) | Q(is_staff=True)
+    )
     objs = [
         Notification(
             recipient=admin,

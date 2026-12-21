@@ -130,9 +130,9 @@ CREATE TABLE IF NOT EXISTS `requests_service_request` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_request_reference_code` (`reference_code`),
   UNIQUE KEY `uq_request_student_idempotency` (`student_id`, `idempotency_key`),
-  KEY `idx_request_student_status` (`student_id`, `status`),
-  KEY `idx_request_status_created` (`status`, `created_at`),
-  KEY `idx_request_category` (`category_id`),
+  KEY `idx_req_student_status` (`student_id`, `status`),
+  KEY `idx_req_status_created` (`status`, `created_at`),
+  KEY `idx_req_category` (`category_id`),
   CONSTRAINT `fk_request_student` FOREIGN KEY (`student_id`)
     REFERENCES `accounts_user` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_request_service` FOREIGN KEY (`service_id`)
@@ -208,7 +208,7 @@ CREATE TABLE IF NOT EXISTS `announcements_announcement` (
   `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
   PRIMARY KEY (`id`),
-  KEY `idx_announcement_status_pinned` (`status`, `is_pinned`, `publish_at`),
+  KEY `idx_announcement_stat_pin` (`status`, `is_pinned`, `publish_at`),
   KEY `idx_announcement_priority` (`priority`),
   CONSTRAINT `fk_announcement_author` FOREIGN KEY (`author_id`)
     REFERENCES `accounts_user` (`id`) ON DELETE SET NULL,
@@ -230,7 +230,7 @@ CREATE TABLE IF NOT EXISTS `notifications_notification` (
   `read_at` DATETIME(6) NULL,
   `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   PRIMARY KEY (`id`),
-  KEY `idx_notification_recipient_read` (`recipient_id`, `is_read`, `created_at`),
+  KEY `idx_notification_rec_read` (`recipient_id`, `is_read`, `created_at`),
   CONSTRAINT `fk_notification_recipient` FOREIGN KEY (`recipient_id`)
     REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -272,7 +272,7 @@ CREATE TABLE IF NOT EXISTS `kb_article` (
   `updated_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_kb_article_slug` (`slug`),
-  KEY `idx_kb_article_category_status` (`category_id`, `status`),
+  KEY `idx_kb_article_cat_status` (`category_id`, `status`),
   CONSTRAINT `fk_kb_article_category` FOREIGN KEY (`category_id`)
     REFERENCES `services_category` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `fk_kb_article_author` FOREIGN KEY (`author_id`)

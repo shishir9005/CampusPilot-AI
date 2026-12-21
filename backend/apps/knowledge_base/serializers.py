@@ -48,7 +48,7 @@ class KnowledgeArticleSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "view_count", "author", "author_name", "created_at", "updated_at"]
         extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
 
-    def get_author_name(self, obj):
+    def get_author_name(self, obj) -> str:
         if not obj.author:
             return "International Office"
         return obj.author.full_name or obj.author.username

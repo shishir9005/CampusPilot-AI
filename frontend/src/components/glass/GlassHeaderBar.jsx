@@ -23,7 +23,7 @@ export function GlassNavbar({ title, subtitle, actions }) {
   };
 
   return (
-    <header className="sticky top-4 z-30 glass-surface rounded-[22px] px-4 sm:px-6 h-[66px] flex items-center justify-between gap-4">
+    <header className="relative shrink-0 z-30 glass-surface rounded-[22px] px-4 sm:px-6 h-[66px] flex items-center justify-between gap-4">
       <div className="min-w-0">
         <h1 className="text-base sm:text-lg font-semibold truncate tracking-tight" style={{ color: 'var(--text-primary)' }}>
           {title}

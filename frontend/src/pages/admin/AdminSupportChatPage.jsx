@@ -118,7 +118,7 @@ export function AdminSupportChatPage() {
   if (loadingThreads) return <GlassLoadingIndicator label="Loading Messenger..." />;
 
   return (
-    <div className="glass-surface rounded-[26px] overflow-hidden flex flex-col md:flex-row h-[calc(100vh-148px)] min-h-[520px]">
+    <div className="glass-surface rounded-[26px] overflow-hidden flex flex-col md:flex-row h-[calc(100vh-8.5rem)] min-h-[540px]">
       {/* LEFT PANE: Conversations List */}
       <aside
         className="w-full md:w-[330px] shrink-0 flex flex-col border-b md:border-b-0 md:border-r h-[42%] md:h-full"

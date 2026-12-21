@@ -46,3 +46,17 @@ def test_private_draft_and_retry():
     for code in [201, 200]:
         assert client.post("/api/v1/requests/", payload).status_code == code
     assert ServiceRequest.objects.filter(student=user).count() == 1
+
+
+@pytest.mark.django_db
+def test_late_model_failure_preserves_outage_notice():
+    pytest.importorskip("mcp")
+    client = APIClient()
+    client.force_authenticate(User.objects.create(username="student", email="student@example.org"))
+    failure = {"answer": None, "sources": [], "draft": None, "notice": "Assistant unavailable."}
+    with patch("apps.assistant.agent.run_turn", return_value=failure), \
+            patch("apps.assistant.views.search_guidance", return_value={"sources": []}):
+        response = client.post(URL, {"question": "Broken AC", "prepare_draft": True})
+    assert "unavailable" in response.data["notice"]
+    assert "manual request form" in response.data["notice"]
+    assert not response.data["draft"] and not ServiceRequest.objects.exists()

@@ -56,6 +56,9 @@ def ask(request):
                 return Response(result)
     matches = search_guidance(question)
     result.update(matches, actions=["search_guidance"], draft=None, answer=None)
-    result["notice"] = ("I can’t verify an answer to that question. These articles may be related."
-                        if matches["sources"] else "I can’t verify an answer from the published guides.")
+    if "unavailable" in result.get("notice", "").lower():
+        result["notice"] = "Assistant unavailable. Try again later or use the manual request form."
+    else:
+        result["notice"] = ("I can’t verify an answer to that question. These articles may be related."
+                            if matches["sources"] else "I can’t verify an answer from the published guides.")
     return Response(result)

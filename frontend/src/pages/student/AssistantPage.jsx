@@ -26,6 +26,9 @@ export function AssistantPage() {
         return;
       }
       const { data } = await apiClient.post('/assistant/ask/', payload, { timeout: 90000 });
+      if (payload.prepare_draft && !data.draft && !data.notice) {
+        setError('No draft was prepared. Try again or open the manual request form.');
+      }
       setResult(data);
       setTickets(null);
     } catch (err) {
@@ -75,6 +78,7 @@ export function AssistantPage() {
 
 function Evidence({ result }) {
   return <GlassCard><div className="space-y-3 text-sm break-words" role="status">
+    {result.draft && <p>Draft prepared for review. No request has been submitted.</p>}
     {result.status && <p>{result.status.reference_code} · {result.status.status.replaceAll('_', ' ')}</p>}
     {result.mode && <p className="text-xs">{result.mode}</p>}
     {result.notice && <p>{result.notice}</p>}

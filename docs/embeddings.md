@@ -26,3 +26,11 @@ Run `python manage.py search_articles "My room isn't cooling properly" --excerpt
 The local demo keeps up to three passages scoring at least 0.25 and within 0.10 of the best cosine score. These provisional cutoffs separate the initial weather and library examples from the ten topic queries. Re-evaluate them with new questions before deployment.
 
 A result is a candidate source only. The repair guide matches an AC price question but provides no price. An answer must cite actual evidence or acknowledge missing information.
+
+## Check offline keyword fallback
+
+Run `python manage.py search_articles --keywords "My room isn't cooling properly"` to force keyword mode. Missing AI packages, a missing model or an unavailable index also trigger this mode. It reads published passages from Django without loading an embedding model. A successful semantic search with no relevant hits stays empty.
+
+The command labels the mode. English keyword matching ignores common words and maps a small set of synonyms. Each distinct matched term earns two points in the title and one in the body. These points are separate from cosine scores. Test new phrasing because keyword overlap can miss paraphrases or return incidental matches.
+
+This command runs on the portal server. A browser still needs access to that server. The student UI will need to display the fallback label when search is connected.

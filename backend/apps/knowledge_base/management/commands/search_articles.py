@@ -1,4 +1,7 @@
 """Offline diagnostic search. Scores measure relevance, not answerability."""
+import re
+from zipfile import BadZipFile
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
@@ -36,6 +39,31 @@ def rank(index, query_vectors, passages):
         ]
 
 
+STOP = set("a an and are ask about time at can do does for from here how i in is it me my of on or should that the to what when where who with you campus student university".split())
+ALIASES = {
+    "wireless": "wifi", "studying": "enrollment", "flight": "airport",
+    "hospital": "medical", "moved": "moving", "register": "registration",
+    "link": "binding", "renew": "renewal", "extend": "extension",
+}
+
+
+def terms(text):
+    words = re.findall(r"[a-z0-9]+", text.lower().replace("wi-fi", "wifi"))
+    return {ALIASES.get(w, w) for w in words if w not in STOP and len(w) > 1}
+
+
+def keyword_search(questions, passages):
+    documents = [(p, terms(p["title"]), terms(p["excerpt"])) for p in passages]
+    for question in questions:
+        query = terms(question)
+        hits = []
+        for passage, title, body in documents:
+            score = 2 * len(query & title) + len(query & body)
+            if score:
+                hits.append((passage, score))
+        yield sorted(hits, key=lambda hit: -hit[1])[:3]
+
+
 class Command(BaseCommand):
     help = "Show up to three published candidate passages per question."
 
@@ -43,9 +71,36 @@ class Command(BaseCommand):
         parser.add_argument("questions", nargs="+")
         parser.add_argument("--excerpts", action="store_true")
 
-    def handle(self, questions, excerpts, **options):
+        parser.add_argument("--keywords", action="store_true", help="Force offline keyword search")
+
+    def handle(self, questions, excerpts, keywords, **options):
         if any(not q.strip() for q in questions):
             raise CommandError("Enter a non-empty question.")
+        passages = list(preview())
+        if not keywords:
+            try:
+                results = self.semantic(questions, passages)
+            except (ImportError, OSError, ValueError, RuntimeError, KeyError,
+                    IndexError, BadZipFile, EOFError, CommandError) as error:
+                self.stderr.write(f"Embeddings unavailable ({type(error).__name__}).")
+                keywords = True
+        if keywords:
+            self.stdout.write("Keyword fallback (offline, weighted word matches)")
+            results = keyword_search(questions, passages)
+        else:
+            self.stdout.write("Semantic search (cosine similarity)")
+        for question, hits in zip(questions, results):
+            self.stdout.write(question)
+            if not hits:
+                self.stdout.write("No relevant passage found.")
+            for passage, score in hits:
+                self.stdout.write(
+                    f"  {score:.3g} #{passage['id']}.{passage['part']} {passage['title']}"
+                )
+                if excerpts:
+                    self.stdout.write(passage["excerpt"])
+
+    def semantic(self, questions, passages):
         path = settings.BASE_DIR / ".rag" / "article_vectors.npz"
         if not path.exists():
             raise CommandError("Run export_passages and embed_articles.py first.")
@@ -58,13 +113,4 @@ class Command(BaseCommand):
                 raise CommandError("Unexpected embedding model. Rebuild the index.")
             model = SentenceTransformer(name, device="cpu", local_files_only=True)
             queries = model.encode(questions, normalize_embeddings=True, convert_to_numpy=True)
-            for question, hits in zip(questions, rank(index, queries, preview())):
-                self.stdout.write(question)
-                if not hits:
-                    self.stdout.write("No relevant passage found.")
-                for passage, score in hits:
-                    self.stdout.write(
-                        f"  {score:.3f} #{passage['id']}.{passage['part']} {passage['title']}"
-                    )
-                    if excerpts:
-                        self.stdout.write(passage["excerpt"])
+            return list(rank(index, queries, passages))

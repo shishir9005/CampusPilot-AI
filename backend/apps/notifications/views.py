@@ -117,7 +117,7 @@ class SupportChatStudentView(views.APIView):
             title=f"Support Chat: {request.user.full_name or request.user.username}",
             message=body[:160],
             notification_type="SYSTEM",
-            link_url="/admin/support-chat",
+            link_url=f"/admin/support-chat?student={request.user.id}",
         )
         return Response(SupportMessageSerializer(msg).data, status=status.HTTP_201_CREATED)
 
@@ -140,14 +140,33 @@ class AdminSupportThreadsView(views.APIView):
         now = purge_expired_support_messages()
         threads = (
             SupportMessage.objects.filter(expires_at__gt=now)
-            .values("student_id", "student__username", "student__full_name", "student__email")
+            .values(
+                "student_id",
+                "student__username",
+                "student__full_name",
+                "student__email",
+                "student__student_id",
+                "student__avatar_url",
+            )
             .annotate(
                 last_message_at=Max("created_at"),
                 unread_count=Count("id", filter=Q(is_from_staff=False, is_read=False)),
             )
             .order_by("-last_message_at")
         )
-        return Response(list(threads))
+        result = []
+        for t in threads:
+            last_msg = (
+                SupportMessage.objects.filter(student_id=t["student_id"], expires_at__gt=now)
+                .order_by("-created_at")
+                .values("body", "is_from_staff")
+                .first()
+            )
+            item = dict(t)
+            item["last_message_body"] = last_msg["body"] if last_msg else ""
+            item["last_message_from_staff"] = bool(last_msg["is_from_staff"]) if last_msg else False
+            result.append(item)
+        return Response(result)
 
 
 class AdminSupportThreadDetailView(views.APIView):
@@ -164,7 +183,14 @@ class AdminSupportThreadDetailView(views.APIView):
         qs.filter(is_from_staff=False, is_read=False).update(is_read=True)
         return Response(
             {
-                "student": {"id": student.id, "username": student.username, "full_name": student.full_name},
+                "student": {
+                    "id": student.id,
+                    "username": student.username,
+                    "full_name": student.full_name,
+                    "email": student.email,
+                    "student_id": student.student_id or "",
+                    "avatar_url": student.avatar_url or "",
+                },
                 "messages": SupportMessageSerializer(qs, many=True).data,
             }
         )

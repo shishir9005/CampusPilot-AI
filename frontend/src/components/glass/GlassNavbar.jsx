@@ -57,7 +57,15 @@ export function GlassSidebar({ items = [], role = 'STUDENT', onLogout }) {
                 style={active ? undefined : { color: 'var(--text-secondary)' }}
               >
                 {Icon && <Icon className="w-4 h-4 shrink-0" />}
-                <span className="truncate">{item.label}</span>
+                <span className="truncate flex-1">{item.label}</span>
+                {item.badge > 0 && (
+                  <span
+                    className="min-w-[20px] h-[20px] px-1.5 rounded-full text-[10px] font-bold text-white flex items-center justify-center shrink-0"
+                    style={{ background: 'var(--danger-solid)' }}
+                  >
+                    {item.badge > 99 ? '99+' : item.badge}
+                  </span>
+                )}
               </Link>
             </div>
           );

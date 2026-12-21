@@ -1,33 +1,59 @@
-# CampusPilot AI
+# CampusPilot AI · International Student Service Platform
 
-**T-01 · International Student Service Portal · Phase 1, requirements review**
+**Official Title:** Design and Implementation of the Service Platform for International Students in China  
+**Edition:** iOS 27-Inspired Liquid Glass Full-Stack Web Application
 
-International students need a way to find published guidance, report an issue and follow the response. Administrators publish information and manage requests. The assistant will cite campus guidance and prepare a draft for the student to confirm.
+International students studying in China must navigate fragmented information across university offices, municipal bureaus, and messaging apps. **CampusPilot AI** unifies essential life, academic, and administrative services into a single translucent optical-glass web platform backed by a genuine three-tier architecture.
 
-## Start here
+## Tech Stack
+- **Frontend (`frontend/`):** React 18, Vite 6, Tailwind CSS, React Router v6, Axios (with JWT refresh queue), Recharts, Lucide React
+- **Backend (`backend/`):** Python 3.12, Django 5.2, Django REST Framework 3.16, SimpleJWT (rotation + logout blacklisting), BCrypt password hashing, drf-spectacular (OpenAPI / Swagger)
+- **Database (`database/`):** MySQL 8.0 normalized 3NF relational schema ([database/schema.sql](database/schema.sql)) synchronized with Django migrations
 
-1. Review the [SRS and data dictionary](docs/SRS.md) and [use cases](docs/use-cases.svg).
-2. Check the [team plan](docs/team.md) and open your assigned brief below.
-3. Review the [proposed design](docs/design.md) and [API v1 proposal](docs/api.md). Resolve disagreements in a pull request before coding.
+## Key Features
+- **Authentication & RBAC:** Student self-registration (rejecting client-supplied privileged roles), JWT access/refresh rotation, logout blacklisting, separate Student & Admin login flows, profile editing & password change.
+- **10 China-Specific Service Categories:** Visa & Residence Permit, Housing & 24-Hour PSB Registration, Banking & Alipay/WeChat Pay, Healthcare & Insurance, SIM Cards & Campus Network, Transit & Railway 12306, Academic & Registration Affairs, HSK & Language Support, Daily Life & Halal Dining, Emergency & Legal Assistance.
+- **Service Request Workflow:** Multipart file upload attachments (10 MB limit), idempotency key deduplication, status lifecycle (`PENDING` → `UNDER_REVIEW` → `APPROVED` | `REJECTED` → `COMPLETED`), chronological status history timeline, comment threads, strict student ownership isolation (`404` for other students), and Admin CSV export.
+- **Announcements & Event-Driven Notifications:** Priority levels (`NORMAL`, `IMPORTANT`, `URGENT`), pinned notices, draft/published visibility, automatic notifications on request events & urgent announcements, live unread counter & mark read/all-read.
+- **FAQ & Knowledge Base:** Categorized FAQs and articles with keyword search and atomic view counters.
+- **Admin Console:** Executive KPI dashboard, live status/category/monthly charts, full CRUD for services/categories/announcements/FAQs/articles, user activation/deactivation, administrative audit logs, and platform settings.
+- **Liquid Glass Design System:** Four modular stylesheets (`tokens.css`, `light-theme.css`, `dark-theme.css`, `liquid-glass.css`), zero-FOUC theme bootstrap (`light` / `dark` / `system`), `@supports` fallbacks, reduced-motion support, and 15 reusable `Glass*` primitives.
 
-The backend, frontend and database folders reserve space for later phases. Day 1 work consists of documentation and GitHub collaboration. The first shared demonstration will be a student signing in and finding a published announcement after reloading and signing in again.
+## Local Quick Start
 
-## Collaboration
+### Backend
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# Use DB_ENGINE=mysql for MySQL 8.0, or DB_ENGINE=sqlite for offline preview
+$env:DB_ENGINE="sqlite"
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py init_admin
+.\.venv\Scripts\python.exe manage.py seed_demo_data
+.\.venv\Scripts\python.exe manage.py runserver 8000
+```
 
-Clone once with your own GitHub account after accepting access.
+### Frontend
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd run dev
+```
 
-    git clone https://github.com/shishir9005/CampusPilot-AI.git
-    cd CampusPilot-AI
-    git switch main
-    git pull --ff-only origin main
+### Demo Credentials (Local Development Only)
+- **Administrator:** `admin` / `AdminPass2026!` (at `/admin/login`)
+- **Student:** `student_demo` / `StudentPass2026!` (at `/login`)
 
-|No.|Member|Phase 1 workflow|
-|---|---|---|
-|1|[SHISHIR · Leader and AI](docs/tasks/leader.md)|Commit directly to `main`, review and merge team PRs|
-|2|[Mehedi · Frontend and UI](docs/tasks/frontend.md)|`docs/frontend-review` → PR into `main`|
-|3|[Shakib · Backend and database](docs/tasks/backend.md)|`docs/backend-review` → PR into `main`|
-|4|[QA and documentation](docs/team.md)|`docs/test-plan` → PR into `main`|
+## Deliverables & Documentation
+- **D-1 SRS & Requirements:** [docs/SRS.md](docs/SRS.md)
+- **D-2 System Design & Diagrams:** [docs/system-design.md](docs/system-design.md) · [architecture.svg](docs/architecture.svg) · [er.svg](docs/er.svg) · [use-cases.svg](docs/use-cases.svg) · [wireframes.svg](docs/wireframes.svg)
+- **API Reference:** [docs/api-documentation.md](docs/api-documentation.md) (live Swagger UI at `/api/docs/`)
+- **D-3 Test Report:** [docs/test-report.md](docs/test-report.md)
+- **Cloud Deployment Guide:** [docs/deployment-guide.md](docs/deployment-guide.md)
+- **Team Plan:** [docs/team.md](docs/team.md)
 
-Only SHISHIR pushes directly to `main`. Other members run `git fetch origin` and then `git switch <branch>` using their assigned branch above. Push your branch and request SHISHIR's review. Include requirement IDs and checks in the PR. SHISHIR merges approved work using a merge commit to retain individual commits. For later tasks, teammates create fresh branches from updated `main`.
+## Collaboration Workflow
+Preserved from Phase 1: `SHISHIR` commits to `main` and reviews teammate PRs (`docs/frontend-review`, `docs/backend-review`, `docs/test-plan`). Review history with `git shortlog -sn --all` and `git log --oneline --graph --all`.
 
-The course requires at least 20 meaningful commits across the project. Each contributor pushes their own work each session. Use short verb-first commit subjects. Review history with git shortlog -sn --all and git log --oneline --graph --all.
+## License
+Released under the [MIT License](LICENSE).

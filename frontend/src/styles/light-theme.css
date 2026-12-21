@@ -1,0 +1,51 @@
+:root,
+[data-theme="light"] {
+  --canvas-base: #eef3f9;
+  --canvas-mesh:
+    radial-gradient(at 12% 10%, rgba(219, 234, 254, 0.95) 0px, transparent 52%),
+    radial-gradient(at 88% 12%, rgba(224, 242, 254, 0.92) 0px, transparent 48%),
+    radial-gradient(at 52% 88%, rgba(241, 245, 249, 0.96) 0px, transparent 56%),
+    radial-gradient(at 82% 78%, rgba(186, 230, 253, 0.42) 0px, transparent 46%);
+
+  --glass-bg-primary: rgba(255, 255, 255, 0.64);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.78);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.44);
+  --glass-bg-input: rgba(255, 255, 255, 0.72);
+  --glass-bg-hover: rgba(255, 255, 255, 0.84);
+  --glass-bg-fallback: rgba(255, 255, 255, 0.94);
+
+  --glass-border: rgba(255, 255, 255, 0.58);
+  --glass-border-subtle: rgba(15, 23, 42, 0.08);
+  --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+  --glass-shadow:
+    0 10px 30px -10px rgba(15, 23, 42, 0.1),
+    0 2px 6px -1px rgba(15, 23, 42, 0.05);
+  --glass-shadow-elevated:
+    0 20px 44px -14px rgba(15, 23, 42, 0.16),
+    0 4px 12px -2px rgba(15, 23, 42, 0.06);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --accent-primary: #007aff;
+  --accent-primary-hover: #0062cc;
+  --accent-secondary: #0284c7;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+
+  --status-pending-bg: rgba(245, 158, 11, 0.15);
+  --status-pending-fg: #92400e;
+  --status-review-bg: rgba(14, 165, 233, 0.15);
+  --status-review-fg: #075985;
+  --status-approved-bg: rgba(16, 185, 129, 0.15);
+  --status-approved-fg: #065f46;
+  --status-rejected-bg: rgba(239, 68, 68, 0.14);
+  --status-rejected-fg: #991b1b;
+  --status-completed-bg: rgba(99, 102, 241, 0.15);
+  --status-completed-fg: #3730a3;
+
+  --danger-solid: #dc2626;
+  --success-solid: #059669;
+  --overlay-backdrop: rgba(15, 23, 42, 0.28);
+  color-scheme: light;
+}

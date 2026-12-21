@@ -1,0 +1,67 @@
+import { Link, useLocation } from 'react-router-dom';
+import { Compass, LogOut } from 'lucide-react';
+import { GlassBadge } from './GlassBadge';
+
+export function GlassSidebar({ items = [], role = 'STUDENT', onLogout }) {
+  const location = useLocation();
+
+  return (
+    <aside className="hidden md:flex flex-col w-[264px] shrink-0 sticky top-4 h-[calc(100vh-32px)] ml-4 my-4 glass-surface rounded-[26px] p-4">
+      <div className="flex items-center gap-3 px-2 pb-4 border-b" style={{ borderColor: 'var(--glass-border-subtle)' }}>
+        <div
+          className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0"
+          style={{
+            background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+          }}
+        >
+          <Compass className="w-5 h-5" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-bold tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>
+            CampusPilot
+          </p>
+          <div className="mt-0.5">
+            <GlassBadge status={role} />
+          </div>
+        </div>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto py-4 space-y-1">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = item.exact
+            ? location.pathname === item.to
+            : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all duration-150"
+              style={{
+                background: active ? 'var(--accent-soft)' : 'transparent',
+                color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+              }}
+            >
+              {Icon && <Icon className="w-4 h-4 shrink-0" />}
+              <span className="truncate">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {onLogout && (
+        <div className="pt-3 border-t" style={{ borderColor: 'var(--glass-border-subtle)' }}>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-colors hover:bg-red-500/10"
+            style={{ color: 'var(--danger-solid)' }}
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign out</span>
+          </button>
+        </div>
+      )}
+    </aside>
+  );
+}

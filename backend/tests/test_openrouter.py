@@ -47,3 +47,39 @@ def test_unavailable(provider, monkeypatch):
     monkeypatch.setenv("OPENROUTER_MODEL", "example/paid")
     with pytest.raises(Unavailable, match="free model"):
         select_quote("AC?", ROWS)
+
+
+@pytest.mark.django_db
+def test_demo_command(provider, monkeypatch):
+    from io import StringIO
+    from django.core.management import call_command
+    from apps.knowledge_base.models import KnowledgeArticle
+    from apps.services.models import ServiceCategory
+
+    cat = ServiceCategory.objects.create(name="Housing", slug="housing")
+    from pathlib import Path
+    data = json.loads((Path(__file__).parents[1] / "apps/knowledge_base/demo_articles.json").read_text())[0]
+    article = KnowledgeArticle.objects.create(category=cat, title=data["title"],
+                                              body=data["body"], status="PUBLISHED")
+
+    def ask(topic):
+        output = StringIO()
+        call_command("ask_demo", topic, keywords=True, live=True, stdout=output)
+        return output.getvalue()
+
+    assert "No eligible" in ask("weather")
+    provider.read.assert_not_called()
+    quote = article.body.splitlines()[2]
+    message = json.dumps({"source": 1, "quote": quote})
+    provider.read.return_value = json.dumps({"choices": [{"message": {"content": message}}]})
+    assert f"[Article {article.pk}] {quote}" in ask("ac")
+
+    def withdraw(size):
+        KnowledgeArticle.objects.update(status="DRAFT")
+        return provider.read.return_value
+
+    provider.read.side_effect = withdraw
+    assert "Source changed" in ask("ac")
+    KnowledgeArticle.objects.update(status="PUBLISHED")
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+    assert "Local references only" in ask("ac")

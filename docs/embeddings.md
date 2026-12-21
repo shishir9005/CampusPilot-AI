@@ -34,3 +34,11 @@ Run `python manage.py search_articles --keywords "My room isn't cooling properly
 The command labels the mode. English keyword matching ignores common words and maps a small set of synonyms. Each distinct matched term earns two points in the title and one in the body. These points are separate from cosine scores. Test new phrasing because keyword overlap can miss paraphrases or return incidental matches.
 
 This command runs on the portal server. A browser still needs access to that server. The student UI will need to display the fallback label when search is connected.
+
+## OpenRouter demo
+
+From the configured backend, run `python manage.py ask_demo ac` for local references or add `--keywords` to skip the embedding model. The other fixed topics are `enrollment`, `price` and `weather`.
+
+To opt in to network inference, set OPENROUTER_API_KEY in an ignored backend .env file. Use an available provider/model:free ID for OPENROUTER_MODEL. Run `python manage.py ask_demo ac --live`. This sends the fixed question and up to three matching public demo passages to OpenRouter and its model provider. Only exact bodies from demo_articles.json qualify. Never paste credentials into the command, chat or source files.
+
+One request asks for an exact quote or an empty object. Django checks the quote against the cited source and checks the current published revision again. These checks verify provenance, not relevance. For price, check that the model declines instead of quoting unrelated guidance. Provider errors return local references only. This command does not perform tool selection or create tickets.

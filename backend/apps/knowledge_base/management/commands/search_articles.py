@@ -76,6 +76,19 @@ class Command(BaseCommand):
     def handle(self, questions, excerpts, keywords, **options):
         if any(not q.strip() for q in questions):
             raise CommandError("Enter a non-empty question.")
+        results = self.retrieve(questions, keywords)
+        for question, hits in zip(questions, results):
+            self.stdout.write(question)
+            if not hits:
+                self.stdout.write("No relevant passage found.")
+            for passage, score in hits:
+                self.stdout.write(
+                    f"  {score:.3g} #{passage['id']}.{passage['part']} {passage['title']}"
+                )
+                if excerpts:
+                    self.stdout.write(passage["excerpt"])
+
+    def retrieve(self, questions, keywords):
         passages = list(preview())
         if not keywords:
             try:
@@ -89,16 +102,7 @@ class Command(BaseCommand):
             results = keyword_search(questions, passages)
         else:
             self.stdout.write("Semantic search (cosine similarity)")
-        for question, hits in zip(questions, results):
-            self.stdout.write(question)
-            if not hits:
-                self.stdout.write("No relevant passage found.")
-            for passage, score in hits:
-                self.stdout.write(
-                    f"  {score:.3g} #{passage['id']}.{passage['part']} {passage['title']}"
-                )
-                if excerpts:
-                    self.stdout.write(passage["excerpt"])
+        return results
 
     def semantic(self, questions, passages):
         path = settings.BASE_DIR / ".rag" / "article_vectors.npz"

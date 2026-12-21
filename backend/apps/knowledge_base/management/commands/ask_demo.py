@@ -4,7 +4,7 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand
 
-from apps.knowledge_base.openrouter import Unavailable, select_quote
+from apps.knowledge_base.llm import Unavailable, select_quote
 from .export_passages import preview
 from .search_articles import Command as Search
 
@@ -18,7 +18,7 @@ QUESTIONS = {
 
 
 class Command(BaseCommand):
-    help = "Retrieve demo guidance locally. Use --live to contact OpenRouter."
+    help = "Retrieve demo guidance locally. Use --live to contact the configured provider."
 
     def add_arguments(self, parser):
         parser.add_argument("topic", choices=QUESTIONS)
@@ -39,7 +39,7 @@ class Command(BaseCommand):
             try:
                 answer = select_quote(question, passages)
             except Unavailable as error:
-                self.stdout.write(f"OpenRouter unavailable ({error}).")
+                self.stdout.write(f"LLM unavailable ({error}).")
             else:
                 if answer is None:
                     self.stdout.write("No supported answer found.")

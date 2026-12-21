@@ -4,7 +4,7 @@ Target 21–23 December 2026. The course allocates four academic hours to requir
 
 |Owner|Phase 1 deliverable|Later responsibility|
 |---|---|---|
-|SHISHIR, leader|Review SRS and use cases, resolve API questions and record approval of v1 in docs/api.md|Architecture, shared frontend/src/api.js, backend/assistant/, frontend/src/features/assistant/, integration and release|
+|@shishir9005 · SHISHIR, project leader and AI engineer|[Review requirements, AI acceptance criteria and API agreement](tasks/leader.md) · [Issue #3](https://github.com/shishir9005/CampusPilot-AI/issues/3)|Architecture, shared frontend/src/api.js, backend/assistant/, frontend/src/features/assistant/, integration and release|
 |@Mohammad-Shakib-2004 · Backend and database|[Review data and permissions](tasks/backend.md) · [Issue #2](https://github.com/shishir9005/CampusPilot-AI/issues/2)|Django accounts, portal API, migrations, database/schema.sql, seeds and backend tests|
 |@mdmehedih148 · Frontend and UI|[Review screens and forms](tasks/frontend.md)|React portal, routing, forms, accessibility and responsive layout|
 |QA and documentation member|Review the use cases against the SRS and open a PR for docs/test-plan.md with at least 15 expected outcomes|Fictional data review, independent testing, evidence, bug log and presentation|

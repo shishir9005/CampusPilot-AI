@@ -236,6 +236,22 @@ CREATE TABLE IF NOT EXISTS `notifications_notification` (
     REFERENCES `accounts_user` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `notifications_support_message` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT,
+  `student_id` BIGINT NOT NULL,
+  `sender_id` BIGINT NULL,
+  `is_from_staff` TINYINT(1) NOT NULL DEFAULT 0,
+  `body` TEXT NOT NULL,
+  `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `expires_at` DATETIME(6) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_supmsg_stu_exp_dt` (`student_id`, `expires_at`, `created_at`),
+  KEY `idx_supmsg_stu_unread` (`student_id`, `is_from_staff`, `is_read`),
+  CONSTRAINT `fk_supmsg_student` FOREIGN KEY (`student_id`) REFERENCES `accounts_user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_supmsg_sender` FOREIGN KEY (`sender_id`) REFERENCES `accounts_user` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ----------------------------------------------------------------------------
 -- 6. KNOWLEDGE BASE, FAQ & PLATFORM SETTINGS
 -- ----------------------------------------------------------------------------

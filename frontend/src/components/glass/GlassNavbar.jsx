@@ -6,8 +6,8 @@ export function GlassSidebar({ items = [], role = 'STUDENT', onLogout }) {
   const location = useLocation();
 
   return (
-    <aside className="hidden md:flex flex-col w-[264px] shrink-0 sticky top-4 h-[calc(100vh-32px)] ml-4 my-4 glass-surface rounded-[26px] p-4">
-      <div className="flex items-center gap-3 px-2 pb-4 border-b" style={{ borderColor: 'var(--glass-border-subtle)' }}>
+    <aside className="hidden md:flex flex-col w-[264px] shrink-0 h-[calc(100vh-32px)] ml-4 my-4 glass-surface rounded-[26px] p-4 overflow-hidden">
+      <div className="shrink-0 flex items-center gap-3 px-2 pb-4 border-b" style={{ borderColor: 'var(--glass-border-subtle)' }}>
         <div
           className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0"
           style={{
@@ -26,7 +26,7 @@ export function GlassSidebar({ items = [], role = 'STUDENT', onLogout }) {
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto py-4 space-y-1">
+      <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain py-4 space-y-1">
         {items.map((item, idx) => {
           const Icon = item.icon;
           const prevGroup = idx > 0 ? items[idx - 1].group : null;
@@ -65,7 +65,7 @@ export function GlassSidebar({ items = [], role = 'STUDENT', onLogout }) {
       </nav>
 
       {onLogout && (
-        <div className="pt-3 border-t" style={{ borderColor: 'var(--glass-border-subtle)' }}>
+        <div className="shrink-0 pt-3 border-t" style={{ borderColor: 'var(--glass-border-subtle)' }}>
           <button
             type="button"
             onClick={onLogout}

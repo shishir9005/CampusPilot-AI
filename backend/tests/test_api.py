@@ -354,3 +354,45 @@ def test_audit_log_recorded_on_admin_service_create(admin_user, sample_category)
     assert logs.status_code == 200
     items = logs.data["results"] if "results" in logs.data else logs.data
     assert any(item["action"] == "SERVICE_CREATED" for item in items)
+
+
+@pytest.mark.django_db
+def test_support_chat_isolation_reply_and_7_day_retention(admin_user, student_a, student_b):
+    from datetime import timedelta
+    from django.utils import timezone
+    from apps.notifications.models import SupportMessage
+
+    c_a = auth_client(student_a)
+    c_b = auth_client(student_b)
+    c_admin = auth_client(admin_user)
+
+    # Student A sends message
+    r1 = c_a.post("/api/v1/support-chat/messages/", {"body": "Need help with PSB form"}, format="json")
+    assert r1.status_code == 201
+    # Student B sees empty thread (strict isolation)
+    assert len(c_b.get("/api/v1/support-chat/messages/").data["messages"]) == 0
+
+    # Admin sees thread & replies
+    threads = c_admin.get("/api/v1/admin/support-chat/threads/")
+    assert threads.status_code == 200
+    assert any(t["student_id"] == student_a.id for t in threads.data)
+    rep = c_admin.post(f"/api/v1/admin/support-chat/threads/{student_a.id}/", {"body": "Visit Room 108!"}, format="json")
+    assert rep.status_code == 201
+
+    # Unread count increments for Student A, then clears with mark_read=1
+    assert c_a.get("/api/v1/support-chat/unread-count/").data["unread_count"] == 1
+    assert len(c_a.get("/api/v1/support-chat/messages/?mark_read=1").data["messages"]) == 2
+    assert c_a.get("/api/v1/support-chat/unread-count/").data["unread_count"] == 0
+
+    # Insert an expired message (> 7 days old) and verify it is permanently purged & never returned
+    SupportMessage.objects.create(
+        student=student_a,
+        sender=student_a,
+        is_from_staff=False,
+        body="Expired secret message",
+        expires_at=timezone.now() - timedelta(minutes=5),
+    )
+    res_after = c_a.get("/api/v1/support-chat/messages/")
+    bodies = [m["body"] for m in res_after.data["messages"]]
+    assert "Expired secret message" not in bodies
+    assert not SupportMessage.objects.filter(body="Expired secret message").exists()

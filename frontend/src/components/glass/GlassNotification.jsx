@@ -11,13 +11,13 @@ const ICONS = {
 export function GlassToastStack({ toasts = [], onDismiss }) {
   if (!toasts.length) return null;
   return (
-    <div className="fixed bottom-24 md:bottom-5 right-4 z-[100] flex flex-col gap-2.5 w-[min(360px,calc(100vw-32px))]">
+    <div className="fixed top-24 right-4 z-[100] flex flex-col gap-2.5 w-[min(360px,calc(100vw-32px))] pointer-events-none">
       {toasts.map((t) => {
         const { Icon, color } = ICONS[t.variant] || ICONS.info;
         return (
           <div
             key={t.id}
-            className="glass-elevated rounded-2xl px-4 py-3 flex items-start gap-3 animate-glass-in"
+            className="glass-elevated rounded-2xl px-4 py-3 flex items-start gap-3 animate-glass-in pointer-events-auto"
           >
             <Icon className="w-5 h-5 shrink-0 mt-0.5" style={{ color }} />
             <div className="flex-1 min-w-0">

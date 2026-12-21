@@ -64,6 +64,21 @@ export const notificationApi = {
   markAllRead: () => apiClient.post('/notifications/mark-all-read/').then((r) => r.data),
 };
 
+export const supportChatApi = {
+  getMessages: (markRead = false) =>
+    apiClient.get('/support-chat/messages/', { params: markRead ? { mark_read: '1' } : {} }).then((r) => r.data),
+  sendMessage: (body) =>
+    apiClient.post('/support-chat/messages/', { body }).then((r) => r.data),
+  unreadCount: () =>
+    apiClient.get('/support-chat/unread-count/').then((r) => r.data),
+  adminThreads: () =>
+    apiClient.get('/admin/support-chat/threads/').then((r) => r.data),
+  adminGetThread: (studentId) =>
+    apiClient.get(`/admin/support-chat/threads/${studentId}/`).then((r) => r.data),
+  adminReply: (studentId, body) =>
+    apiClient.post(`/admin/support-chat/threads/${studentId}/`, { body }).then((r) => r.data),
+};
+
 export const knowledgeBaseApi = {
   listFaqs: (params) => apiClient.get('/faqs/', { params }).then((r) => r.data),
   createFaq: (payload) => apiClient.post('/faqs/', payload).then((r) => r.data),

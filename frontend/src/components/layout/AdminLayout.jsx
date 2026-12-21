@@ -7,6 +7,7 @@ import {
   Compass,
   FileText,
   FolderKanban,
+  Headphones,
   HelpCircle,
   LayoutDashboard,
   Megaphone,
@@ -28,6 +29,7 @@ const ADMIN_NAV = [
   { to: '/admin/students', label: 'Student Records', icon: Users },
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/notifications', label: 'Notifications', icon: Bell },
+  { to: '/admin/support-chat', label: 'Instant Support', icon: Headphones },
   { to: '/admin/audit-logs', label: 'Audit Logs', icon: Activity },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];

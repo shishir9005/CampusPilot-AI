@@ -36,6 +36,7 @@ import { AdminArticlesPage } from '../pages/admin/AdminArticlesPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { AdminStudentProfilesPage } from '../pages/admin/AdminStudentProfilesPage';
 import { AdminAuditLogsPage } from '../pages/admin/AdminAuditLogsPage';
+import { AdminSupportChatPage } from '../pages/admin/AdminSupportChatPage';
 import { AdminSettingsPage } from '../pages/admin/AdminSettingsPage';
 
 export function AppRoutes() {
@@ -82,6 +83,7 @@ export function AppRoutes() {
           <Route path="users" element={<AdminUsersPage />} />
           <Route path="students" element={<AdminStudentProfilesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="support-chat" element={<AdminSupportChatPage />} />
           <Route path="audit-logs" element={<AdminAuditLogsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="profile" element={<ProfilePage />} />

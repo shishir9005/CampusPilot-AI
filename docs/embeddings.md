@@ -35,10 +35,22 @@ The command labels the mode. English keyword matching ignores common words and m
 
 This command runs on the portal server. A browser still needs access to that server. The student UI will need to display the fallback label when search is connected.
 
-## OpenRouter demo
+## Groq and OpenRouter demo
 
 From the configured backend, run `python manage.py ask_demo ac` for local references or add `--keywords` to skip the embedding model. The other fixed topics are `enrollment`, `price` and `weather`.
 
-To opt in to network inference, set OPENROUTER_API_KEY in an ignored backend .env file. Use an available provider/model:free ID for OPENROUTER_MODEL. Run `python manage.py ask_demo ac --live`. This sends the fixed question and up to three matching public demo passages to OpenRouter and its model provider. Only exact bodies from demo_articles.json qualify. Never paste credentials into the command, chat or source files.
+Choose one provider in the ignored `backend/.env`. Set only its key. Never commit credentials. Existing OpenRouter installations must explicitly select OpenRouter.
+
+| Setting | Groq (default) | OpenRouter |
+|---|---|---|
+| LLM_PROVIDER | groq | openrouter |
+| Key variable | GROQ_API_KEY | OPENROUTER_API_KEY |
+| Model | GROQ_MODEL=qwen/qwen3.8-27b | OPENROUTER_MODEL=z-ai/glm-5.3:free |
+
+For GPT-OSS 20B, keep `LLM_PROVIDER=groq` and change only `GROQ_MODEL=openai/gpt-oss-20b`. It uses the same Groq key. Restore `GROQ_MODEL=qwen/qwen3.8-27b` for Qwen. GPT-OSS uses low reasoning effort with a 1,024-token completion budget. Qwen uses direct answers with a 512-token budget.
+
+Check Groq account limits before live use. The Groq model ID does not enforce a free billing plan. OpenRouter accepts only explicit :free IDs. There is no automatic provider switching.
+
+Run `python manage.py ask_demo ac --live` to send the fixed question and up to three matching demo passages to the selected service and its inference provider. Only exact bodies from demo_articles.json qualify. Adding `--keywords` changes local retrieval only. Remove `--live` for an offline run.
 
 One request asks for an exact quote or an empty object. Django checks the quote against the cited source and checks the current published revision again. These checks verify provenance, not relevance. For price, check that the model declines instead of quoting unrelated guidance. Provider errors return local references only. This command does not perform tool selection or create tickets.

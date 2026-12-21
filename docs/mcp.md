@@ -16,3 +16,14 @@ In Django, pass the authenticated request.user to tool_session. Keep the same se
 - get_request_status(user, request_id) runs directly in Django. It returns only reference_code and status. Other students' tickets return 404. Never accept user identity from a language model.
 
 These are backend building blocks. Model-directed tool choice, the assistant endpoint and the student confirmation screen are separate integration work.
+
+## One agent turn
+
+Install the MCP dependencies above and seed the demo articles. Follow the [model setup](embeddings.md) for the local index and backend key. Run `python manage.py agent_demo repair` from the backend. This command contacts the configured provider when a key is present. Other topics are ac, enrollment, price and weather. Use fictional data only.
+
+1. Django maps a fixed topic to a safe question. The planner sends only the demo intent, completed action names and function descriptions. Each model selection must contain at most one allowed call with empty arguments.
+2. Django supplies trusted arguments. The MCP client retrieves published passages. Only the seven fixed demo bodies in demo_articles.json qualify for external quote selection. The model must return an exact substring or decline.
+3. Only a student repair intent with verified housing evidence can reach a second selection. The model may select prepare_request. Django resolves the active category and supplies editable demo fields. The result requires student confirmation. No submission tool exists.
+4. For a status turn the authenticated caller supplies the ticket ID locally. The model sees only a generic status intent. The CLI deliberately excludes status because it has no authenticated student.
+
+Each turn uses at most two tools and three model requests. Missing model access can return local references. The API and confirmation UI are separate work. The student still needs to add building, room and issue details before confirming.

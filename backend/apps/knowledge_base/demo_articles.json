@@ -1,0 +1,51 @@
+[
+  {
+    "category": "housing-psb-registration",
+    "title": "Dormitory Maintenance: How to Report a Broken Air Conditioner (AC)",
+    "summary": "Demo guide for reporting a dorm AC that leaks, makes noise or fails to cool.",
+    "body": "CampusPilot demo procedure for dormitory maintenance.\n\n1. To report a broken dorm air conditioner (AC), start a new service request and choose Housing & PSB Registration.\n2. Use a subject such as “Dorm AC is not cooling”.\n3. In the request description, include your building, room number, when the problem started and what you noticed, such as leaking water or unusual noise.\n4. Review the details and confirm submission yourself. Asking the assistant for advice does not submit a request.\n5. Check My Requests for updates.",
+    "tags": "dormitory, dorm, maintenance, AC, air conditioner, repair, not cooling, leaking"
+  },
+  {
+    "category": "academic-registration",
+    "title": "How to Ask About Scholarship Applications and Renewal",
+    "summary": "Find the right scholarship notice and clarify application requirements.",
+    "tags": "scholarship, funding, eligibility, renewal, deadline",
+    "body": "CampusPilot demo guide.\n\nFor a scholarship enquiry, choose Academic & Registration Affairs. Give the scholarship name, your programme and the academic year. Say whether you are applying for the first time or renewing an award.\n\nAsk for the current notice, eligibility criteria, document checklist and deadline. Sending an enquiry does not apply for funding or renew an award."
+  },
+  {
+    "category": "academic-registration",
+    "title": "Requesting an Enrollment Certificate",
+    "summary": "Request stamped proof of enrollment in English and Chinese.",
+    "tags": "enrollment, enrolment, certificate, student status, proof of study",
+    "body": "CampusPilot demo guide.\n\nFor proof of enrollment, open Academic & Registration Affairs and select Official Enrollment Certificate & Transcripts. Choose an enrollment certificate if you need proof of student status. A transcript lists grades.\n\nState the purpose of the certificate and whether you need a stamped bilingual copy in English and Chinese. Enter your student ID number in the official request form. Review the details and confirm submission."
+  },
+  {
+    "category": "academic-registration",
+    "title": "Lost or Damaged Student ID Card: Replacement Enquiries",
+    "summary": "Ask how to report a lost card and arrange a replacement.",
+    "tags": "student ID, campus card, lost, damaged, replacement",
+    "body": "CampusPilot demo guide.\n\nIf your student ID card is lost or stolen, contact the campus card office promptly to ask how to suspend it. For replacement guidance, choose Academic & Registration Affairs and say whether the card is lost, stolen or damaged.\n\nAsk what identification to bring, whether a fee applies and where to collect the replacement. A message to the assistant does not deactivate a card."
+  },
+  {
+    "category": "healthcare-insurance",
+    "title": "Medical Insurance: Coverage and Claim Enquiries",
+    "summary": "Ask about insurance enrollment, coverage or a reimbursement claim.",
+    "tags": "medical insurance, claim, coverage, reimbursement",
+    "body": "CampusPilot demo guide.\n\nUnder Healthcare & Insurance, open Comprehensive Medical Insurance & Claims. Specify whether you want to check enrollment, ask about coverage or follow up on a reimbursement claim.\n\nAsk the insurance desk which receipts and supporting documents are required and where to submit them securely. Keep medical records and bank details out of chat. The insurer determines coverage and reimbursement."
+  },
+  {
+    "category": "transit-high-speed-rail",
+    "title": "Checking Airport Pickup Availability",
+    "summary": "Ask about arrival transport before making travel plans.",
+    "tags": "airport, pickup, pick-up, arrival, shuttle, transfer",
+    "body": "CampusPilot demo guide.\n\nTo ask about airport pickup, choose Transit & High-Speed Rail. Include the airport, terminal, arrival date and approximate local arrival time. Ask whether a campus shuttle or pickup is available, how to reserve a place and where to meet.\n\nReview and confirm the enquiry yourself. Wait for a separate booking confirmation before relying on a ride. If pickup is unavailable, ask for public transport directions to campus."
+  },
+  {
+    "category": "housing-psb-registration",
+    "title": "Off-Campus Accommodation Registration After Moving",
+    "summary": "Find the PSB registration guide and check what applies to a new address.",
+    "tags": "housing, PSB, accommodation registration, moving, address change",
+    "body": "CampusPilot demo guide.\n\nFor off-campus accommodation registration, open Housing & PSB Registration and look for the off-campus PSB registration guide. Tell the housing desk whether you are moving off campus for the first time or changing addresses.\n\nCheck the current deadline, required documents and registration location directly with the local Public Security Bureau (PSB). A CampusPilot enquiry does not register your address. Keep passport scans and rental agreements out of chat."
+  }
+]

@@ -11,6 +11,8 @@ Track your checklist in [Issue #2](https://github.com/shishir9005/CampusPilot-AI
 
 ## First pull request
 
+Include a short hosting review in your document. Explain how the team can verify database persistence across a service restart, protect credentials and test authenticated access through the public demo URL. Record open questions for SHISHIR.
+
 After the [clone steps](../../README.md), run the first two commands. Write your review, then run the remaining commands.
 
     git fetch origin

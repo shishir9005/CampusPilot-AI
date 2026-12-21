@@ -11,6 +11,8 @@ Target 21–23 December 2026. The course allocates four academic hours to requir
 
 ## Milestones
 
+SHISHIR and Shakib own cloud deployment. Mehedi and QA own mobile responsiveness.
+
 - Day 1. Confirm each person can clone and push a branch. Review the two roles, ownership rules, six use cases and dictionary. SHISHIR commits directly to `main` and reviews teammate pull requests. Each teammate pushes their own branch and opens a documentation PR into `main`. SHISHIR records decisions and freezes API v1 after agreement. Keep implementation for the design and development sessions.
 - Day 2. Review ER relationships, architecture and wireframes. Integrate login and one announcement read first. Then add content and ticket CRUD. SHISHIR owns Sentence Transformers, NumPy retrieval, OpenRouter free-model tool selection, local MCP, orchestration, validation and evaluation. Keep the ordinary portal runnable without an AI key.
 - Day 3. Finish integration within the first two hours. Freeze features, verify both roles, run at least five unit tests and 15 functional cases, review ten answerable and three unsupported questions, rehearse the 10-minute demo and five-minute Q&A.

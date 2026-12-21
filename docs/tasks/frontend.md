@@ -9,6 +9,8 @@
 
 ## First pull request
 
+Include a mobile test plan. Show how a student can review, cancel or explicitly confirm a draft and how staff can reply at 390 px. Plan matching 1280 px checks and screenshots with QA.
+
 After the [clone steps](../../README.md), run the first two commands. Write your review, then run the remaining commands.
 
     git fetch origin

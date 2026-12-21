@@ -25,4 +25,15 @@ The [API proposal](api.md) and F01–F08 define two authenticated roles. A visit
 
 **Review scenario.** Student A submits a housing request. Student B knows its ID. Both direct lookup and assistant status lookup should return 404 for B. When an administrator starts work, A can still read and reply, but edits and deletion should return 403.
 
-**Decision for SHISHIR.** F06 and the proposed DELETE endpoint allow administrators to delete resolved tickets. Confirm whether to keep this permission or preserve resolved tickets as a history of staff responses.
+**Working decision.** Retain the F06 rule allowing staff to delete any request, including a resolved ticket. The course requires complete CRUD. The exact deletion policy is a project decision. Check it with Shakib before freezing API v1.
+
+## Step 3 · Functional review and evidence
+
+|Requirements|Review check|Expected observation|
+|---|---|---|
+|F01–F02|Register with a staff flag, then register normally. Sign in and log out.|Reject the flag, create a student, hide privileged controls and reject refresh replay.|
+|F03–F04|Create one draft per content module. Edit, publish, search, withdraw and delete each.|Students find only published matches. Withdrawal removes the article from assistant evidence.|
+|F05–F06|Try cancellation, double confirmation, another student's ID, staff assignment, reply and resolution.|Zero tickets on cancellation, one on confirmation, 404 for the other student, visible reply for the owner and 403 on a subsequent owner edit.|
+|F07–F09|Ask about a broken dorm AC, an unsupported policy and an owned ticket. Repeat without AI access.|Check exact excerpts, explicit uncertainty, authorised status, visible fallback and successful manual submission.|
+
+Phase 1 records expected outcomes. Implementation results belong in the team's test report.

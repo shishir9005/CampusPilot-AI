@@ -8,7 +8,23 @@ The AI assistant answers questions using published guidance, cites its sources, 
 
 The project includes authentication, role-based access, announcements, the knowledge centre and service request management. The AI work covers retrieval-augmented generation (RAG), tool selection by a single agent, MCP integration, orchestration and evaluation.
 
-The classroom demo uses fictional policies. Payments, social networking, automatic web scraping, model training or fine-tuning, multiple autonomous agents, paid inference, cloud deployment and unrelated campus modules are outside the scope.
+CampusPilot will be available at a public HTTPS address with a responsive interface for desktop and mobile devices. The classroom and hosted demos use fictional records. Payments, social networking, automatic web scraping, model training or fine-tuning, multiple autonomous agents, paid inference and unrelated campus modules are outside the scope.
+
+## Roles and permissions
+
+Visitors can register as students or sign in. Only a trusted administrator can provision staff access. Django enforces the following permissions on every protected request, including assistant tools.
+
+|Action|Student|Administrator|
+|---|---|---|
+|Read announcements and articles|Published only|All, including drafts|
+|Create, edit, publish, withdraw or delete content|Denied|Allowed|
+|Ask for guidance|Published sources only|Published sources only|
+|Prepare and confirm a new ticket|Own request only|Denied|
+|Read status, view replies or comment|Own tickets only|Any ticket|
+|Edit or delete a ticket|Own pending tickets only|Any ticket, including resolved tickets|
+|Assign a handler or change status|Denied|Allowed|
+
+An unauthenticated protected call returns 401. A student attempting a staff action or editing their own resolved ticket receives 403. Another student's ticket and a nonexistent ticket both return 404, including through the assistant.
 
 ## Actors and use cases
 ![Student and administrator goals](use-cases.svg)
@@ -23,7 +39,7 @@ The classroom demo uses fictional policies. Payments, social networking, automat
 |UC6|Administrator with a queue|Open a ticket, reply, assign and change status|Reject assignment to a student|
 
 ## Functional acceptance criteria
-1. F01 Register a unique username and password. Reject supplied roles. Authenticate either role, refresh a session and revoke its refresh token at logout.
+1. F01 Register a student with a unique username and a password of at least eight characters. Reject supplied roles. Authenticate either role, refresh a session and revoke its refresh token at logout.
 2. F02 Show dashboard navigation after login. Hide management from students and deny direct privileged writes.
 3. F03 Allow administrators to create, list, read, edit, publish and delete announcements. Students see only published entries.
 4. F04 Apply F03 to knowledge articles with a required category. Filter by category and search title or body. Search announcements by text.
@@ -31,7 +47,7 @@ The classroom demo uses fictional policies. Payments, social networking, automat
 6. F06 Let administrators read, edit, assign, resolve and delete any request. Restrict comments to the owner and administrators.
 7. F07 Return up to three published excerpts with article IDs for supported questions. Decline unsupported guidance. Invalidate withdrawn content.
 8. F08 Allow the assistant to search published guidance, check authorised status and prepare an editable, validated draft. Show tool outcomes. The assistant cannot create a ticket. Present the draft for student review and use the ordinary request form for confirmation under F05.
-9. F09 Keep browsing and ordinary submission usable without a model, key or network. Identify fallback mode and failures.
+9. F09 With the portal server reachable, keep browsing and confirmed manual submission usable when inference is unavailable. Label keyword fallback when embeddings are unavailable. On a local installation, demonstrate these actions with internet disconnected. If the browser loses contact with the portal server, show a connection error and preserve form input without claiming success.
 
 ## Non-functional acceptance criteria
 1. N01 Require a valid JWT on protected API calls, hash passwords with bcrypt and keep tokens only in memory. Never transmit private records to inference.
@@ -39,6 +55,13 @@ The classroom demo uses fictional policies. Payments, social networking, automat
 3. N03 At 1280 and 390 px, keep navigation and forms reachable without page overflow. Indicate loading, errors, success and empty lists.
 4. N04 Limit each assistant turn to two tool calls and three model requests. Reject unknown or repeated calls and bound external waits.
 5. N05 Verify at least 15 functional scenarios and five separate unit tests. Keep the English client separate from the JSON server.
+6. N06 Provide at least five working screens connected to real REST endpoints. Cover sign-in, registration, dashboard, announcements, knowledge centre, requests, assistant and administration in the wireframes. Verify role-specific navigation and form validation.
+7. N07 Use at least five related tables in third normal form with enforced foreign keys. Document at least 12 substantive REST operations with methods, inputs, outputs, permissions and error codes. Demonstrate the three complete CRUD modules through the UI and API.
+
+## Deployment and mobile acceptance criteria
+
+- N08 · Cloud deployment. From a second device outside the development network, open a public HTTPS URL, sign in as a demo student, search guidance and confirm a ticket. Have staff reply and verify the reply after a fresh login and a service restart. Keep protected data behind authentication. Record the URL, date, deployed revision and observed results.
+- N09 · Mobile responsiveness. At 390 px and 1280 px, complete student sign-in, search, draft review, confirmation and staff response. Navigation, fields, validation messages and action buttons must remain visible and usable without horizontal page scrolling. Capture matching screenshots and record any failures.
 
 ## Glossary and data dictionary
 JWT means signed session credential. CRUD means create, read, update and delete. RAG retrieves evidence before generation. MCP is the local tool communication protocol. A draft is temporary form data. A request is a saved ticket. PK identifies a record and FK references another record.

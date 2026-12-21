@@ -26,6 +26,8 @@ For later evaluation, plan ten questions with expected article IDs and three uns
 
 ## Coordinate the team
 
+Review hosting constraints with Shakib and agree on mobile test cases with Mehedi. Record what will be demonstrated locally and on the public deployment.
+
 Compare [Mehedi's screen review](https://github.com/shishir9005/CampusPilot-AI/issues/1) with [Shakib's database and permissions review](https://github.com/shishir9005/CampusPilot-AI/issues/2). Check login and refresh, announcement visibility, category IDs, draft fields, ticket ownership and 401, 403 and 404 responses against the [API proposal](../api.md).
 
 Record each decision, rationale, owner and review link. Keep disputed points open. Once both reviewers agree, update `docs/api.md` with the agreed v1 contract and review references. Preserve the proposed status until then.

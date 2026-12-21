@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse
+from django.utils import timezone
 from rest_framework import status, views
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -8,7 +9,12 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.accounts.models import User, log_admin_action
+from apps.announcements.models import Announcement
+from apps.knowledge_base.models import FAQ, KnowledgeArticle
+from apps.notifications.models import Notification
 from apps.notifications.services import notify_user
+from apps.requests.models import ServiceRequest
+from apps.services.models import Service
 from config.permissions import IsAdminRole
 
 from .models import (
@@ -570,3 +576,293 @@ class AdminRunExpirationRemindersView(views.APIView):
     def post(self, request):
         sent = generate_expiration_reminders()
         return Response({"reminders_sent": sent})
+
+
+# ============================================================================
+# STUDENT DASHBOARD COMMAND CENTER & GLOBAL SEARCH
+# ============================================================================
+
+class StudentDashboardView(views.APIView):
+    """Single aggregated endpoint powering the Student Dashboard Command Center."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        today = timezone.localdate()
+        now = timezone.now()
+
+        profile, _ = StudentProfile.objects.get_or_create(
+            user=user,
+            defaults={
+                "full_legal_name": user.full_name or "",
+                "nationality": user.nationality or "",
+                "primary_phone": user.phone or "",
+            },
+        )
+        passport = PassportInformation.objects.filter(user=user).first()
+        visa = VisaInformation.objects.filter(user=user).first()
+        present_addr = StudentAddress.objects.filter(
+            user=user, address_type=StudentAddress.AddressType.PRESENT_CHINA
+        ).first()
+        academic = AcademicInformation.objects.filter(user=user).first()
+        accommodation = AccommodationInformation.objects.filter(user=user).first()
+        insurance = InsuranceInformation.objects.filter(user=user).first()
+        emergency_count = EmergencyContact.objects.filter(user=user).count()
+
+        # Requests (strictly own)
+        my_reqs = ServiceRequest.objects.filter(student=user).select_related("category", "assigned_to")
+        req_total = my_reqs.count()
+        req_pending = my_reqs.filter(status=ServiceRequest.Status.PENDING).count()
+        req_processing = my_reqs.filter(
+            status__in=[ServiceRequest.Status.UNDER_REVIEW, ServiceRequest.Status.APPROVED]
+        ).count()
+        req_completed = my_reqs.filter(status=ServiceRequest.Status.COMPLETED).count()
+        req_rejected = my_reqs.filter(status=ServiceRequest.Status.REJECTED).count()
+        recent_requests = [
+            {
+                "id": r.id,
+                "reference_code": r.reference_code,
+                "subject": r.subject,
+                "category_name": r.category.name,
+                "status": r.status,
+                "priority": r.priority,
+                "assigned_to_name": (r.assigned_to.full_name or r.assigned_to.username) if r.assigned_to else "",
+                "created_at": r.created_at.isoformat(),
+                "updated_at": r.updated_at.isoformat(),
+            }
+            for r in my_reqs.order_by("-updated_at")[:5]
+        ]
+
+        # Documents
+        docs = list(StudentDocument.objects.filter(user=user, is_current=True))
+        doc_by_cat = {d.category: d for d in docs}
+        doc_verified = sum(1 for d in docs if d.effective_status == StudentDocument.Status.VERIFIED)
+        doc_pending = sum(1 for d in docs if d.effective_status == StudentDocument.Status.PENDING_VERIFICATION)
+        doc_rejected = sum(1 for d in docs if d.effective_status == StudentDocument.Status.REJECTED)
+        doc_expired = sum(1 for d in docs if d.effective_status == StudentDocument.Status.EXPIRED)
+
+        completion = compute_profile_completion(user)
+
+        # Notifications & announcements
+        unread_count = Notification.objects.filter(recipient=user, is_read=False).count()
+        recent_notifications = [
+            {
+                "id": n.id,
+                "title": n.title,
+                "message": n.message,
+                "notification_type": n.notification_type,
+                "link_url": n.link_url,
+                "is_read": n.is_read,
+                "created_at": n.created_at.isoformat(),
+            }
+            for n in Notification.objects.filter(recipient=user).order_by("-created_at")[:5]
+        ]
+
+        pub_ann_qs = (
+            Announcement.objects.filter(status=Announcement.Status.PUBLISHED)
+            .filter(Q(publish_at__isnull=True) | Q(publish_at__lte=now))
+            .order_by("-is_pinned", "-publish_at", "-created_at")
+        )
+        important_ann_count = pub_ann_qs.filter(
+            priority__in=[Announcement.Priority.IMPORTANT, Announcement.Priority.URGENT]
+        ).count()
+        recent_announcements = [
+            {
+                "id": a.id,
+                "title": a.title,
+                "summary": a.summary or a.body[:140],
+                "priority": a.priority,
+                "is_pinned": a.is_pinned,
+                "publish_at": (a.publish_at or a.created_at).isoformat(),
+            }
+            for a in pub_ann_qs[:4]
+        ]
+
+        # Immigration & document status helper (NEVER invents dates!)
+        def _expiry_item(label, doc_cat, exp_date):
+            doc = doc_by_cat.get(doc_cat)
+            doc_status = doc.effective_status if doc else "MISSING"
+            days_left = (exp_date - today).days if exp_date else None
+            if exp_date is not None:
+                if days_left < 0:
+                    exp_state = "EXPIRED"
+                elif days_left <= 90:
+                    exp_state = "EXPIRING_SOON"
+                else:
+                    exp_state = "VALID"
+            else:
+                exp_state = "NOT_PROVIDED"
+            return {
+                "label": label,
+                "category": doc_cat,
+                "expiration_date": exp_date.isoformat() if exp_date else None,
+                "days_remaining": days_left,
+                "expiry_state": exp_state,
+                "document_status": doc_status,
+            }
+
+        immigration_items = [
+            _expiry_item("Passport", StudentDocument.Category.PASSPORT, passport.expiration_date if passport else None),
+            _expiry_item("Visa", StudentDocument.Category.VISA, visa.visa_expiration_date if visa else None),
+            _expiry_item("Residence Permit", StudentDocument.Category.RESIDENCE_PERMIT, visa.residence_permit_expiration_date if visa else None),
+        ]
+
+        # Chronological real deadlines only
+        deadlines = []
+        for code, title, exp_date, cat_label in [
+            ("PASSPORT", "Passport Expiration", passport.expiration_date if passport else None, "Identity"),
+            ("VISA", "Visa Expiration", visa.visa_expiration_date if visa else None, "Immigration"),
+            ("RESIDENCE_PERMIT", "Residence Permit Expiration", visa.residence_permit_expiration_date if visa else None, "Immigration"),
+            ("INSURANCE", "Medical Insurance Expiration", insurance.expiration_date if insurance else None, "Insurance"),
+        ]:
+            if exp_date:
+                days_left = (exp_date - today).days
+                deadlines.append(
+                    {
+                        "id": f"exp-{code}",
+                        "title": title,
+                        "date": exp_date.isoformat(),
+                        "days_remaining": days_left,
+                        "category": cat_label,
+                        "priority": "URGENT" if days_left <= 30 else "IMPORTANT" if days_left <= 90 else "NORMAL",
+                        "description": f"{'Expired' if days_left < 0 else f'Due in {days_left} day(s)'}. Update record in Profile Center.",
+                        "link_url": f"/student/profile?tab={'passport' if code == 'PASSPORT' else 'visa' if code in ('VISA', 'RESIDENCE_PERMIT') else 'insurance'}",
+                    }
+                )
+        deadlines.sort(key=lambda x: x["date"])
+
+        featured_services = [
+            {
+                "id": s.id,
+                "title": s.title,
+                "category_name": s.category.name,
+                "summary": s.summary or s.description[:100],
+            }
+            for s in Service.objects.select_related("category").filter(is_active=True, is_featured=True)[:6]
+        ]
+
+        from .validators import mask_sensitive_number
+
+        return Response(
+            {
+                "identity": {
+                    "full_name": profile.full_legal_name or user.full_name or user.username,
+                    "chinese_name": profile.chinese_name,
+                    "email": user.email,
+                    "student_id": (academic.university_student_id if academic else "") or user.student_id or "",
+                    "nationality": profile.nationality or user.nationality or "",
+                    "university": (academic.university_name if academic else "") or user.university or "",
+                    "college_or_school": academic.college_or_school if academic else "",
+                    "department": academic.department if academic else "",
+                    "major": academic.major if academic else "",
+                    "degree_level": academic.degree_level if academic else "",
+                    "enrollment_year": academic.enrollment_year if academic else None,
+                    "expected_graduation_year": academic.expected_graduation_year if academic else None,
+                    "current_academic_year": academic.current_academic_year if academic else "",
+                    "current_semester": academic.current_semester if academic else "",
+                    "academic_status": academic.academic_status if academic else "",
+                    "supervisor_name": academic.supervisor_name if academic else "",
+                    "supervisor_email": academic.supervisor_email if academic else "",
+                    "is_verified": bool(academic and academic.is_verified),
+                    "photo_endpoint": user.avatar_url if profile.profile_photo else "",
+                },
+                "request_stats": {
+                    "total": req_total,
+                    "pending": req_pending,
+                    "processing": req_processing,
+                    "completed": req_completed,
+                    "rejected": req_rejected,
+                },
+                "document_stats": {
+                    "total": len(docs),
+                    "verified": doc_verified,
+                    "pending": doc_pending,
+                    "rejected": doc_rejected,
+                    "expired": doc_expired,
+                    "missing_required": len(completion["missing_documents"]),
+                },
+                "notification_stats": {
+                    "unread_count": unread_count,
+                    "important_announcements": important_ann_count,
+                },
+                "completion": completion,
+                "international_summary": {
+                    "nationality": profile.nationality or user.nationality or "",
+                    "passport_masked": mask_sensitive_number(passport.passport_number) if passport else "",
+                    "visa_category": visa.visa_category if visa else "",
+                    "visa_expiration_date": visa.visa_expiration_date.isoformat() if (visa and visa.visa_expiration_date) else None,
+                    "residence_permit_status": visa.current_immigration_status if visa else "",
+                    "address_china": f"{present_addr.dormitory_name or present_addr.street}, {present_addr.city}" if (present_addr and (present_addr.city or present_addr.street)) else "",
+                    "address_registration_status": present_addr.registration_status if present_addr else "",
+                    "emergency_contacts_count": emergency_count,
+                },
+                "immigration_items": immigration_items,
+                "accommodation": {
+                    "accommodation_type": accommodation.accommodation_type if accommodation else "",
+                    "dorm_or_apartment_name": accommodation.dorm_or_apartment_name if accommodation else "",
+                    "building_number": accommodation.building_number if accommodation else "",
+                    "room_number": accommodation.room_number if accommodation else "",
+                    "local_contact_number": accommodation.local_contact_number if accommodation else "",
+                    "arrival_date": accommodation.arrival_date.isoformat() if (accommodation and accommodation.arrival_date) else None,
+                },
+                "deadlines": deadlines[:8],
+                "recent_requests": recent_requests,
+                "recent_notifications": recent_notifications,
+                "recent_announcements": recent_announcements,
+                "featured_services": featured_services,
+            }
+        )
+
+
+class StudentGlobalSearchView(views.APIView):
+    """Search services, FAQs, articles, announcements, and own requests."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        q = request.query_params.get("q", "").strip()
+        if len(q) < 2:
+            return Response({"services": [], "faqs": [], "articles": [], "announcements": [], "requests": []})
+
+        now = timezone.now()
+        services = [
+            {"id": s.id, "title": s.title, "subtitle": s.category.name, "url": f"/student/services/{s.id}"}
+            for s in Service.objects.select_related("category").filter(is_active=True).filter(
+                Q(title__icontains=q) | Q(summary__icontains=q) | Q(description__icontains=q)
+            )[:5]
+        ]
+        faqs = [
+            {"id": f.id, "title": f.question, "subtitle": f.category.name, "url": "/student/faq"}
+            for f in FAQ.objects.select_related("category").filter(is_published=True).filter(
+                Q(question__icontains=q) | Q(answer__icontains=q)
+            )[:5]
+        ]
+        articles = [
+            {"id": a.id, "title": a.title, "subtitle": a.category.name, "url": "/student/knowledge-base"}
+            for a in KnowledgeArticle.objects.select_related("category").filter(status=KnowledgeArticle.Status.PUBLISHED).filter(
+                Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q)
+            )[:5]
+        ]
+        announcements = [
+            {"id": a.id, "title": a.title, "subtitle": a.priority, "url": f"/student/announcements/{a.id}"}
+            for a in Announcement.objects.filter(status=Announcement.Status.PUBLISHED).filter(
+                Q(publish_at__isnull=True) | Q(publish_at__lte=now)
+            ).filter(Q(title__icontains=q) | Q(body__icontains=q))[:5]
+        ]
+        # Strictly scoped to request.user
+        my_requests = [
+            {"id": r.id, "title": f"{r.reference_code} · {r.subject}", "subtitle": r.status, "url": f"/student/requests/{r.id}"}
+            for r in ServiceRequest.objects.filter(student=request.user).filter(
+                Q(reference_code__icontains=q) | Q(subject__icontains=q) | Q(description__icontains=q)
+            )[:5]
+        ]
+        return Response(
+            {
+                "services": services,
+                "faqs": faqs,
+                "articles": articles,
+                "announcements": announcements,
+                "requests": my_requests,
+            }
+        )

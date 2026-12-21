@@ -9,14 +9,19 @@ from .views import (
     EmergencyContactListCreateView,
     ProfilePhotoServeView,
     ProfilePhotoUploadView,
+    StudentDashboardView,
     StudentDocumentDeleteView,
     StudentDocumentDownloadView,
     StudentDocumentListUploadView,
+    StudentGlobalSearchView,
     StudentProfileMeView,
     StudentProfileSectionUpdateView,
 )
 
 urlpatterns = [
+    # Student dashboard & global search
+    path("student-profile/dashboard/", StudentDashboardView.as_view(), name="sp-dashboard"),
+    path("student-profile/search/", StudentGlobalSearchView.as_view(), name="sp-search"),
     # Student self-service endpoints
     path("student-profile/me/", StudentProfileMeView.as_view(), name="sp-me"),
     path("student-profile/me/photo/", ProfilePhotoUploadView.as_view(), name="sp-photo-upload"),

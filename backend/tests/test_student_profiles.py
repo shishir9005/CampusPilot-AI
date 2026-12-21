@@ -79,7 +79,9 @@ def test_profile_photo_upload_serve_and_magic_bytes_validation(student_1, studen
     assert res.data["has_profile_photo"] is True
 
     # Owner can fetch; another student gets 403
-    assert c1.get(f"/api/v1/student-profile/photo/{student_1.id}/").status_code == 200
+    photo_resp = c1.get(f"/api/v1/student-profile/photo/{student_1.id}/")
+    assert photo_resp.status_code == 200
+    photo_resp.close()
     assert c2.get(f"/api/v1/student-profile/photo/{student_1.id}/").status_code == 403
 
     # Remove photo
@@ -182,3 +184,31 @@ def test_expiration_reminders_deduplicated(student_1):
     assert sent1 == 1
     assert sent2 == 0
     assert StudentDocument.objects.filter(user=student_1).count() == 0
+
+
+@pytest.mark.django_db
+def test_dashboard_summary_masking_and_search_isolation(student_1, student_2):
+    from apps.requests.models import ServiceRequest
+    from apps.services.models import ServiceCategory
+
+    cat = ServiceCategory.objects.create(name="Dashboard Test Cat", slug="dash-test-cat")
+    ServiceRequest.objects.create(
+        student=student_1, category=cat, subject="Private Passport Secret", description="Only for student 1"
+    )
+    soon = (timezone.localdate() + timedelta(days=40)).isoformat()
+    c1 = auth_client(student_1)
+    c2 = auth_client(student_2)
+
+    c1.patch("/api/v1/student-profile/me/passport/", {"passport_number": "ZX98765432", "expiration_date": soon}, format="json")
+    dash = c1.get("/api/v1/student-profile/dashboard/")
+    assert dash.status_code == 200
+    assert dash.data["request_stats"]["total"] == 1
+    assert "*" in dash.data["international_summary"]["passport_masked"]
+    assert "ZX98765432" not in dash.data["international_summary"]["passport_masked"]
+    assert any(d["category"] == "Identity" for d in dash.data["deadlines"])
+
+    # Student 1 finds own request; Student 2 does NOT
+    s1 = c1.get("/api/v1/student-profile/search/?q=Private")
+    s2 = c2.get("/api/v1/student-profile/search/?q=Private")
+    assert len(s1.data["requests"]) == 1
+    assert len(s2.data["requests"]) == 0

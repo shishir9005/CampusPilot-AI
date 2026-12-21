@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Camera,
@@ -69,8 +70,25 @@ export function StudentProfileCenterPage() {
   const { user, refreshProfile } = useAuth();
   const toast = useToast();
   const photoInputRef = useRef(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlTab = searchParams.get('tab');
 
-  const [tab, setTab] = useState('overview');
+  const [tab, setTabState] = useState(
+    TABS.some((t) => t.value === urlTab) ? urlTab : 'overview'
+  );
+  const setTab = (next) => {
+    setTabState(next);
+    if (next === 'overview') setSearchParams({}, { replace: true });
+    else setSearchParams({ tab: next }, { replace: true });
+  };
+
+  useEffect(() => {
+    if (urlTab && TABS.some((t) => t.value === urlTab)) {
+      setTabState(urlTab);
+    } else if (!urlTab) {
+      setTabState('overview');
+    }
+  }, [urlTab]);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [revealSensitive, setRevealSensitive] = useState(false);

@@ -27,23 +27,39 @@ export function GlassSidebar({ items = [], role = 'STUDENT', onLogout }) {
       </div>
 
       <nav className="flex-1 overflow-y-auto py-4 space-y-1">
-        {items.map((item) => {
+        {items.map((item, idx) => {
           const Icon = item.icon;
+          const prevGroup = idx > 0 ? items[idx - 1].group : null;
+          const showGroup = item.group && item.group !== prevGroup;
+          const [basePath, query] = item.to.split('?');
           const active = item.exact
-            ? location.pathname === item.to
-            : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+            ? location.pathname === basePath && !location.search
+            : query
+            ? `${location.pathname}${location.search}` === item.to
+            : location.pathname === basePath && (!location.search || !item.hasSiblings)
+              ? true
+              : location.pathname.startsWith(`${basePath}/`);
           return (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all duration-150 ${
-                active ? 'glass-active-pill font-semibold' : 'border border-transparent hover:bg-white/20 dark:hover:bg-white/5'
-              }`}
-              style={active ? undefined : { color: 'var(--text-secondary)' }}
-            >
-              {Icon && <Icon className="w-4 h-4 shrink-0" />}
-              <span className="truncate">{item.label}</span>
-            </Link>
+            <div key={item.to}>
+              {showGroup && (
+                <p
+                  className="px-3.5 pt-3.5 pb-1 text-[10px] font-bold uppercase tracking-widest"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {item.group}
+                </p>
+              )}
+              <Link
+                to={item.to}
+                className={`flex items-center gap-3 px-3.5 py-2 rounded-2xl text-sm font-medium transition-all duration-150 ${
+                  active ? 'glass-active-pill font-semibold' : 'border border-transparent hover:bg-white/20 dark:hover:bg-white/5'
+                }`}
+                style={active ? undefined : { color: 'var(--text-secondary)' }}
+              >
+                {Icon && <Icon className="w-4 h-4 shrink-0" />}
+                <span className="truncate">{item.label}</span>
+              </Link>
+            </div>
           );
         })}
       </nav>

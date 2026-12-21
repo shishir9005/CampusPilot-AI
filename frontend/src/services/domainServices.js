@@ -87,6 +87,8 @@ export const adminApi = {
 };
 
 export const studentProfileApi = {
+  getDashboard: () => apiClient.get('/student-profile/dashboard/').then((r) => r.data),
+  globalSearch: (q) => apiClient.get('/student-profile/search/', { params: { q } }).then((r) => r.data),
   getMe: (reveal = false) =>
     apiClient.get('/student-profile/me/', { params: reveal ? { reveal: 'true' } : {} }).then((r) => r.data),
   updateSection: (section, payload) =>

@@ -5,24 +5,28 @@ import {
   Compass,
   FilePlus2,
   FileText,
+  FolderOpen,
   HelpCircle,
   LayoutDashboard,
   Megaphone,
+  Shield,
   User,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { GlassNavbar, GlassSidebar, GlassTabBar } from '../glass';
 
 const STUDENT_NAV = [
-  { to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { to: '/student/services', label: 'Services', icon: Compass },
-  { to: '/student/requests', label: 'My Requests', icon: FileText },
-  { to: '/student/requests/new', label: 'New Request', icon: FilePlus2 },
-  { to: '/student/announcements', label: 'Announcements', icon: Megaphone },
-  { to: '/student/notifications', label: 'Notifications', icon: Bell },
-  { to: '/student/faq', label: 'FAQ', icon: HelpCircle },
-  { to: '/student/knowledge-base', label: 'Knowledge Base', icon: BookOpen },
-  { to: '/student/profile', label: 'Profile', icon: User },
+  { group: 'Overview', to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard, exact: true },
+  { group: 'Student Services', to: '/student/services', label: 'Browse Services', icon: Compass },
+  { group: 'Student Services', to: '/student/requests', label: 'My Requests', icon: FileText, exact: true },
+  { group: 'Student Services', to: '/student/requests/new', label: 'Submit Request', icon: FilePlus2 },
+  { group: 'My Information', to: '/student/profile', label: 'My Profile', icon: User, exact: true, hasSiblings: true },
+  { group: 'My Information', to: '/student/profile?tab=passport', label: 'Passport & Visa', icon: Shield },
+  { group: 'My Information', to: '/student/profile?tab=documents', label: 'Document Center', icon: FolderOpen },
+  { group: 'Communication', to: '/student/notifications', label: 'Notifications', icon: Bell },
+  { group: 'Communication', to: '/student/announcements', label: 'Announcements', icon: Megaphone },
+  { group: 'Resources', to: '/student/faq', label: 'FAQs', icon: HelpCircle },
+  { group: 'Resources', to: '/student/knowledge-base', label: 'Knowledge Base', icon: BookOpen },
 ];
 
 const MOBILE_DOCK = [

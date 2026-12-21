@@ -1,4 +1,4 @@
-# Frontend member · Day 1 assignment
+# Frontend and UI · @mdmehedih148 · Day 1 assignment
 
 **Due by the end of the first day.** Review [F01–F09 and N03](../SRS.md), the [wireframes](../wireframes.svg) and [API proposal](../api.md). Your first deliverable is a Markdown review in docs/frontend-review.md.
 

@@ -6,7 +6,7 @@ Target 21–23 December 2026. The course allocates four academic hours to requir
 |---|---|---|
 |SHISHIR, leader|Review SRS and use cases, resolve API questions and record approval of v1 in docs/api.md|Architecture, shared frontend/src/api.js, backend/assistant/, frontend/src/features/assistant/, integration and release|
 |Backend member|[Review data and permissions](tasks/backend.md)|Django accounts, portal API, migrations, database/schema.sql, seeds and backend tests|
-|Frontend member|[Review screens and forms](tasks/frontend.md)|React portal, routing, forms, accessibility and responsive layout|
+|@mdmehedih148 · Frontend and UI|[Review screens and forms](tasks/frontend.md)|React portal, routing, forms, accessibility and responsive layout|
 |QA and documentation member|Review the use cases against the SRS and open a PR for docs/test-plan.md with at least 15 expected outcomes|Fictional data review, independent testing, evidence, bug log and presentation|
 
 ## Milestones

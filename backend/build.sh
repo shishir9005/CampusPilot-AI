@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-set -o errexit
+set -euo pipefail
 
-pip install --upgrade pip
-pip install -r requirements.txt
-
+export DJANGO_SETTINGS_MODULE=config.settings.prod
+export HF_HOME="$PWD/.hf-cache"
+python -m pip install -r requirements.txt -r requirements-mcp.txt
+if [[ "${ENABLE_EMBEDDINGS:-1}" == 1 ]]; then
+  python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+  python -m pip install -r requirements-ai.txt
+  python -c 'from sentence_transformers import SentenceTransformer; SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", device="cpu")'
+fi
 python manage.py collectstatic --no-input
-python manage.py migrate --no-input
-python manage.py init_admin
-python manage.py seed_demo_data

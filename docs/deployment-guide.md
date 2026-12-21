@@ -17,6 +17,7 @@ $env:DB_ENGINE="sqlite"
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py init_admin
 .\.venv\Scripts\python.exe manage.py seed_demo_data
+.\.venv\Scripts\python.exe manage.py seed_demo_articles
 .\.venv\Scripts\python.exe manage.py runserver 8000
 ```
 
@@ -49,5 +50,23 @@ Configure the frontend variable on Vercel:
 ## 3. Cloud Build & Start Commands (Backend)
 - Included deployment manifests: [backend/Procfile](../backend/Procfile) and [render.yaml](../render.yaml) (with `/api/v1/health/` health check).
 - **Root Directory:** `backend`
-- **Build Command:** `./build.sh`
-- **Start Command:** `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2`
+- **Build Command** — `bash build.sh`
+- **Start Command** — `bash start.sh`
+
+Use a single backend instance with a persistent database. Set the backend hostname without a scheme in DJANGO_ALLOWED_HOSTS. Set the frontend HTTPS origin in both origin lists. Configure the frontend with the backend HTTPS URL ending in /api/v1. Set the Groq key only on the backend.
+
+The build installs MCP and caches MiniLM. Startup runs migrations and indexes published passages before Gunicorn starts. Ensure the host retains the build directory including .hf-cache. Set ENABLE_EMBEDDINGS=0 at both build and runtime for a lower resource keyword deployment. Rebuild after article changes.
+
+For the first launch on an empty fictional demo database, set SEED_DEMO=1 and supply distinct private INIT_ADMIN_PASSWORD and DEMO_STUDENT_PASSWORD values. This creates student_demo and disables password login for the second sample student. Switch SEED_DEMO back to 0 after initialization to preserve later edits. Existing passwords are not reset by seeding. Keep credentials in the hosting environment.
+
+Before sharing the URL, verify sign-in, assistant retrieval mode, draft cancellation and confirmation, staff reply and persistence after restart from a second device. Review uploaded files and access controls separately.
+
+## Upload privacy and launch checks
+
+Use a dedicated private S3-compatible bucket. Disable anonymous reads and public custom domains at the storage provider. Configure the backend with the bucket name, HTTPS service endpoint, region and credentials restricted to that bucket. Keep all secrets out of frontend variables.
+
+- Request and support chat attachments use signed URLs valid for five minutes. Anyone holding a valid link can use it until expiry. Reload the ticket or conversation to obtain a fresh link.
+- Profile photos and student documents use the private_media prefix. Django authenticates and authorizes each download. Direct storage URLs are disabled for these files.
+- Development uploads remain on disk. For a fresh demo use fictional files only. Switching storage backends does not transfer existing files.
+
+Before launch, use a fictional attachment to verify anonymous object access fails, its owner can retrieve it and another student cannot get it from the API. Repeat after a backend restart. Check that the signed link expires. Never include links containing signatures in screenshots or logs.

@@ -16,3 +16,5 @@ LOCAL*
 /backend/.rag/
 /backend/private_media/
 /backend/media/
+
+/backend/.hf-cache/

@@ -18,7 +18,7 @@ async def tool_session(user):
     if user.role == "STUDENT" and not user.is_admin_role:
         allowed.add("prepare_request")
     env = {k: v for k, v in os.environ.items()
-           if k.startswith("DB_") or k in {"DATABASE_URL", "DJANGO_SETTINGS_MODULE"}}
+           if k.startswith("DB_") or k in {"DATABASE_URL", "DJANGO_SETTINGS_MODULE", "HF_HOME"}}
     params = StdioServerParameters(command=sys.executable, args=["-m", "apps.assistant.server"],
                                    cwd=str(settings.BASE_DIR), env=env)
     async with stdio_client(params) as streams, ClientSession(*streams) as session:

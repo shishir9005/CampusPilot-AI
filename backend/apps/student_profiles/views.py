@@ -272,7 +272,9 @@ class ProfilePhotoServeView(views.APIView):
         profile = StudentProfile.objects.filter(user=target).first()
         if not profile or not profile.profile_photo:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        return FileResponse(profile.profile_photo.open("rb"))
+        response = FileResponse(profile.profile_photo.open("rb"))
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class EmergencyContactListCreateView(views.APIView):

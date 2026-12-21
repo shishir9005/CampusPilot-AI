@@ -1,3 +1,5 @@
+import os
+
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
@@ -247,7 +249,7 @@ class Command(BaseCommand):
             },
         )
         if created_s1:
-            student1.set_password("StudentPass2026!")
+            student1.set_password(os.getenv("DEMO_STUDENT_PASSWORD") or "StudentPass2026!")
             student1.save()
 
         student2, created_s2 = User.objects.get_or_create(
@@ -263,7 +265,7 @@ class Command(BaseCommand):
             },
         )
         if created_s2:
-            student2.set_password("StudentPass2026!")
+            student2.set_password(None if os.getenv("DEMO_STUDENT_PASSWORD") else "StudentPass2026!")
             student2.save()
 
         # 4. Announcements

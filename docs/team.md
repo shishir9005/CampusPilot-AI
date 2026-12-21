@@ -1,0 +1,29 @@
+# Team plan and contribution log
+
+Target 21–23 December 2026. The course allocates four academic hours to requirements and twelve to development. Use 24 December for critical fixes and defence if available. Confirm T-01 registration, the four-member arrangement and final ZIP naming with the instructor. The printed template assumes pairs.
+
+|Owner|Phase 1 deliverable|Later responsibility|
+|---|---|---|
+|SHISHIR, leader|Review SRS and use cases, resolve API questions and record approval of v1 in docs/api.md|Architecture, shared frontend/src/api.js, backend/assistant/, frontend/src/features/assistant/, integration and release|
+|Backend member|[Review data and permissions](tasks/backend.md)|Django accounts, portal API, migrations, database/schema.sql, seeds and backend tests|
+|Frontend member|[Review screens and forms](tasks/frontend.md)|React portal, routing, forms, accessibility and responsive layout|
+|QA and documentation member|Review the use cases against the SRS and open a PR for docs/test-plan.md with at least 15 expected outcomes|Fictional data review, independent testing, evidence, bug log and presentation|
+
+## Milestones
+
+- Day 1. Confirm each person can clone and push a branch. Review the two roles, ownership rules, six use cases and dictionary. Each reviewer opens a documentation PR. SHISHIR records decisions and freezes API v1 after agreement. Keep implementation for the design and development sessions.
+- Day 2. Review ER relationships, architecture and wireframes. Integrate login and one announcement read first. Then add content and ticket CRUD. SHISHIR owns Sentence Transformers, NumPy retrieval, OpenRouter free-model tool selection, local MCP, orchestration, validation and evaluation. Keep the ordinary portal runnable without an AI key.
+- Day 3. Finish integration within the first two hours. Freeze features, verify both roles, run at least five unit tests and 15 functional cases, review ten answerable and three unsupported questions, rehearse the 10-minute demo and five-minute Q&A.
+
+## Integration agreements to review
+
+Frontend uses Vite on port 5173 with /api proxied to Django on port 8001. SHISHIR owns the shared Fetch helper and token refresh. Backend owns the Django URL configuration and will mount the assistant route when ready. Frontend owns the route and navigation for the assistant screen. SHISHIR supplies the component. Coordinate changes to those shared boundaries in the PR.
+
+For 20 meaningful changes, plan work around real outputs. Examples include requirements review, permissions matrix, form specifications, test plan, API agreement, schema, seed data, registration, login, announcements, articles, requests, comments, navigation, search, ticket forms, assistant UI, retrieval, MCP, tool validation, evaluation and regression fixes.
+
+## Actual contributions
+
+Add a row after each reviewed change. Record only completed work. Each member should be able to explain the schema, API, interface and assistant.
+
+|Contributor|Date|PR or commit|Work verified|AI assistance used|
+|---|---|---|---|---|

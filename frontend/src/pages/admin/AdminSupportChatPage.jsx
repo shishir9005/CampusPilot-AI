@@ -260,6 +260,7 @@ export function AdminSupportChatPage() {
               onSend={handleReply}
               sending={sending}
               placeholder="Write a reply... (Enter to send)"
+              autoFocusKey={activeStudent?.id}
             />
           </>
         )}

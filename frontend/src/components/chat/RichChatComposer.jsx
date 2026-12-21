@@ -22,8 +22,9 @@ function fmtTime(sec) {
   return `${String(m).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 }
 
-export function RichChatComposer({ onSend, sending = false, placeholder = 'Type a message...' }) {
+export function RichChatComposer({ onSend, sending = false, placeholder = 'Type a message...', autoFocusKey }) {
   const toast = useToast();
+  const inputRef = useRef(null);
   const imgInputRef = useRef(null);
   const fileInputRef = useRef(null);
   const mediaRecRef = useRef(null);
@@ -51,6 +52,12 @@ export function RichChatComposer({ onSend, sending = false, placeholder = 'Type 
   }, [attachment]);
 
   useEffect(() => {
+    if (autoFocusKey !== undefined && autoFocusKey !== null && !recording) {
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [autoFocusKey, recording]);
+
+  useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (mediaRecRef.current && mediaRecRef.current.state !== 'inactive') {
@@ -70,30 +77,54 @@ export function RichChatComposer({ onSend, sending = false, placeholder = 'Type 
     setStickerOpen(false);
   };
 
+  const refocusInput = () => {
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
   const handleSubmit = async (e) => {
     e?.preventDefault();
-    if (sending) return;
+    if (sending) {
+      refocusInput();
+      return;
+    }
     if (attachment) {
       const fd = new FormData();
       const isImg = IMAGE_TYPES.includes(attachment.type);
       fd.append('message_type', isImg ? 'image' : 'file');
       fd.append('attachment', attachment);
-      if (text.trim()) fd.append('body', text.trim());
+      const caption = text.trim();
+      if (caption) fd.append('body', caption);
+      const prevAtt = attachment;
+      setText('');
+      setAttachment(null);
+      refocusInput();
       const ok = await onSend(fd);
-      if (ok) {
-        setText('');
-        setAttachment(null);
+      if (!ok) {
+        setText(caption);
+        setAttachment(prevAtt);
       }
+      refocusInput();
       return;
     }
-    if (!text.trim()) return;
-    const ok = await onSend({ message_type: 'text', body: text.trim() });
-    if (ok) setText('');
+    const content = text.trim();
+    if (!content) {
+      refocusInput();
+      return;
+    }
+    setText('');
+    refocusInput();
+    const ok = await onSend({ message_type: 'text', body: content });
+    if (!ok) {
+      setText(content);
+    }
+    refocusInput();
   };
 
   const handleSticker = async (stickerId) => {
     setStickerOpen(false);
+    refocusInput();
     await onSend({ message_type: 'sticker', sticker_id: stickerId });
+    refocusInput();
   };
 
   const startRecording = async () => {
@@ -185,6 +216,7 @@ export function RichChatComposer({ onSend, sending = false, placeholder = 'Type 
               <button
                 key={st.id}
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleSticker(st.id)}
                 className="h-16 rounded-2xl flex flex-col items-center justify-center transition hover:scale-105 active:scale-95 border"
                 style={{ background: st.bg, borderColor: 'rgba(255,255,255,0.35)' }}
@@ -304,6 +336,7 @@ export function RichChatComposer({ onSend, sending = false, placeholder = 'Type 
             <Paperclip className="w-4 h-4" />
           </button>
           <input
+            ref={inputRef}
             type="text"
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -327,7 +360,6 @@ export function RichChatComposer({ onSend, sending = false, placeholder = 'Type 
             }}
             placeholder={attachment ? 'Add a caption...' : placeholder}
             maxLength={2000}
-            disabled={sending}
             className="flex-1 min-w-0 rounded-full px-3.5 py-2 text-xs outline-none focus:ring-2 focus:ring-sky-400/50"
             style={{
               background: 'var(--glass-bg-input)',
@@ -338,6 +370,7 @@ export function RichChatComposer({ onSend, sending = false, placeholder = 'Type 
           {!text.trim() && !attachment ? (
             <button
               type="button"
+              onMouseDown={(e) => e.preventDefault()}
               onClick={startRecording}
               disabled={sending}
               aria-label="Record voice message"
@@ -349,6 +382,7 @@ export function RichChatComposer({ onSend, sending = false, placeholder = 'Type 
           ) : (
             <button
               type="submit"
+              onMouseDown={(e) => e.preventDefault()}
               disabled={sending}
               aria-label="Send message"
               className="w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0 transition active:scale-95 disabled:opacity-50"

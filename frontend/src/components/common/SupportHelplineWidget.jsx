@@ -191,7 +191,7 @@ export function SupportHelplineWidget() {
       </div>
 
       {/* Pinned Rich Composer */}
-      <RichChatComposer onSend={handleSend} sending={sending} placeholder="Type a message..." />
+      <RichChatComposer onSend={handleSend} sending={sending} placeholder="Type a message..." autoFocusKey={open ? 'open' : null} />
     </div>
   );
 }

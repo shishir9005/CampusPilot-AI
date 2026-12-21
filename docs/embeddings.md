@@ -14,6 +14,8 @@ python embed_articles.py --download
 
 The first embedding run can download all-MiniLM-L6-v2. With the model cached, omit `--download` for local operation. AI dependencies are optional for the web server.
 
+The index also stores normalized MiniLM vectors for the ten fixed questions in `guidance.py`. Run `python embed_articles.py` again after updating those questions or upgrading from an older index. For exact matches, MCP skips loading the encoder and still ranks current published passages by cosine similarity. Other queries and older indexes use the local encoder when available. Student questions and generated answers are never saved in the index.
+
 The seven additional articles supplement the three original examples. Matching titles are skipped so edits and drafts are preserved. The exporter reads published articles only, splitting long bodies at section or word boundaries where possible. Each title and passage is encoded together. The script stops if a passage exceeds the model token limit.
 
 Expect 10 passages and a (10, 384) float32 matrix on a fresh demo database. The script checks unit lengths and reloads the compressed NumPy file to verify vectors and metadata. Database IDs may vary.
@@ -51,7 +53,7 @@ For GPT-OSS 20B, keep `LLM_PROVIDER=groq` and change only `GROQ_MODEL=openai/gpt
 
 Check Groq account limits before live use. The Groq model ID does not enforce a free billing plan. OpenRouter accepts only explicit :free IDs. There is no automatic provider switching.
 
-Run `python manage.py ask_demo ac --live` to send the fixed question and up to three matching demo passages to the selected service and its inference provider. Only exact bodies from demo_articles.json qualify. Adding `--keywords` changes local retrieval only. Remove `--live` for an offline run.
+Run `python manage.py ask_demo ac --live` to send the fixed question and up to three matching demo passages to the selected service and its inference provider. Only reviewed title and body pairs from starter_articles.json and demo_articles.json qualify. Adding `--keywords` changes local retrieval only. Remove `--live` for an offline run.
 
 One request asks for an exact quote or an empty object. Django checks the quote against the cited source and checks the current published revision again. These checks verify provenance, not relevance. For price, check that the model declines instead of quoting unrelated guidance. Provider errors return local references only. This command does not perform tool selection or create tickets.
 

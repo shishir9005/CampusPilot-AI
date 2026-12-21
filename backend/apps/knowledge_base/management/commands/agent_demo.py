@@ -1,3 +1,4 @@
+from apps.knowledge_base.guidance import QUESTIONS
 import json
 
 from asgiref.sync import async_to_sync
@@ -9,7 +10,7 @@ class Command(BaseCommand):
     help = "Run one live agent turn as a fictional student with no database identity."
 
     def add_arguments(self, parser):
-        parser.add_argument("topic", choices=["ac", "repair", "price", "enrollment", "weather"])
+        parser.add_argument("topic", choices=[*QUESTIONS, "repair"])
 
     def handle(self, topic, **options):
         from apps.accounts.models import User

@@ -1,13 +1,11 @@
 """Bounded turns for approved demo intents. No student text enters the remote prompt."""
 import asyncio
-import json
-from pathlib import Path
 
 from asgiref.sync import sync_to_async
 from django.core.exceptions import PermissionDenied
 
 from apps.knowledge_base.llm import Unavailable, select_quote
-from apps.knowledge_base.management.commands.ask_demo import QUESTIONS
+from apps.knowledge_base.guidance import DEMOS, QUESTIONS, TOPICS, approved
 from apps.knowledge_base.management.commands.export_passages import preview
 from apps.services.models import ServiceCategory
 from .client import tool_session
@@ -16,17 +14,17 @@ from .tools import get_request_status
 
 INTENTS = {**QUESTIONS, "repair": QUESTIONS["ac"] + " Prepare a draft for me.",
            "status": "Check the status of my existing ticket."}
-DEMOS = json.loads((Path(__file__).parent.parent / "knowledge_base/demo_articles.json").read_text())
+
 
 
 @sync_to_async
-def current(sources):
+def current(sources, topic):
     live = {(p["id"], p["part"]): p for p in preview()}
     valid = []
     for source in sources[:3]:
         p = live.get((source["id"], source["part"]))
         if p and p["excerpt"] == source["excerpt"] and p["title"] == source["title"]:
-            if any(d["body"] == p["excerpt"] for d in DEMOS):
+            if approved(p, topic):
                 valid.append(p)
     return valid
 
@@ -62,13 +60,17 @@ async def run_turn(user, topic, *, request_id=None):
     if first != "search_guidance" and "notice" not in result:
         return result
 
-    question = QUESTIONS["ac"] if topic == "repair" else INTENTS[topic]
+    key = "ac" if topic == "repair" else topic
+    question = QUESTIONS[key]
     try:
         async with asyncio.timeout(60), tool_session(user) as call:
             data = await call("search_guidance", {"query": question})
             done.append("search_guidance")
             result["mode"] = data["mode"]
-            sources = await current(data["sources"])
+            if key not in TOPICS:
+                result["notice"] = "No published answer is available for this question."
+                return result
+            sources = await current(data["sources"], key)
             if not sources:
                 result["notice"] = "No matching published demo guidance."
                 return result
@@ -76,11 +78,11 @@ async def run_turn(user, topic, *, request_id=None):
                 result["sources"] = sources
                 return result
             answer = await asyncio.to_thread(select_quote, question, sources)
-            if not answer:
+            if not answer or TOPICS[key][1] not in answer[1].casefold():
                 result["notice"] = "The published guidance does not answer this question."
                 return result
             passage, quote = answer
-            if passage not in await current([passage]):
+            if passage not in await current([passage], key):
                 result["notice"] = "Source changed. Please try again."
                 return result
             if topic == "repair" and any(
@@ -97,7 +99,10 @@ async def run_turn(user, topic, *, request_id=None):
                             "description": "My dorm air conditioner is broken.",
                         })
                         done.append(next_action)
-            if passage in await current([passage]):
+            if passage in await current([passage], key):
+                # A category alone can obscure the need for booking confirmation.
+                if key == "airport":
+                    quote = passage["excerpt"].split("\n\n", 1)[-1]
                 result.update(answer=quote, sources=[passage])
             else:
                 result["draft"] = None

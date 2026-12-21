@@ -1,20 +1,11 @@
 """Explicit demo intents only. No student input or arbitrary database text leaves Django."""
-import json
-from pathlib import Path
+from apps.knowledge_base.guidance import QUESTIONS, TOPICS, approved
 
 from django.core.management.base import BaseCommand
 
 from apps.knowledge_base.llm import Unavailable, select_quote
 from .export_passages import preview
 from .search_articles import Command as Search
-
-
-QUESTIONS = {
-    "ac": "How do I report a broken dorm air conditioner?",
-    "price": "How much does AC repair cost?",
-    "enrollment": "How do I request an enrollment certificate?",
-    "weather": "What is tomorrow's weather?",
-}
 
 
 class Command(BaseCommand):
@@ -29,9 +20,7 @@ class Command(BaseCommand):
         question = QUESTIONS[topic]
         search = Search(stdout=self.stdout, stderr=self.stderr)
         hits = next(iter(search.retrieve([question], keywords)))
-        source = Path(__file__).resolve().parents[2] / "demo_articles.json"
-        allowed = {r["body"] for r in json.loads(source.read_text(encoding="utf-8"))}
-        passages = [p for p, _ in hits if p["excerpt"] in allowed]
+        passages = [p for p, _ in hits if approved(p, topic) and topic in TOPICS]
         if not passages:
             self.stdout.write("No eligible demo guidance found.")
             return
@@ -41,7 +30,7 @@ class Command(BaseCommand):
             except Unavailable as error:
                 self.stdout.write(f"LLM unavailable ({error}).")
             else:
-                if answer is None:
+                if not answer or TOPICS[topic][1] not in answer[1].casefold():
                     self.stdout.write("No supported answer found.")
                     return
                 passage, quote = answer

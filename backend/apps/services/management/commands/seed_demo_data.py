@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.announcements.models import Announcement
+from apps.knowledge_base.guidance import STARTER_ARTICLES
 from apps.knowledge_base.models import FAQ, KnowledgeArticle, PlatformSetting
 from apps.notifications.models import Notification
 from apps.requests.models import RequestComment, RequestStatusLog, ServiceRequest
@@ -331,37 +332,14 @@ class Command(BaseCommand):
             )
 
         # 6. Knowledge Base Articles
-        articles = [
-            (
-                "visa-residence-permit",
-                "Complete Checklist for China Residence Permit Extension",
-                "Avoid delays with this verified step-by-step extension checklist.",
-                "## Step 1: Gather Documents\nBring your original passport, valid accommodation registration slip, current residence permit copy, and university enrollment certificate.\n\n## Step 2: Request University Support Letter\nSubmit a service request in CampusPilot AI under Visa & Residence Permit.\n\n## Step 3: Book Exit-Entry Bureau Appointment\nAfter receiving your stamped letter, schedule your in-person biometric appointment at the Municipal Exit-Entry Administration.",
-                "visa,residence,psb,extension",
-            ),
-            (
-                "banking-mobile-payments",
-                "Step-by-Step Guide to Binding UnionPay Cards to Alipay & WeChat Pay",
-                "Fast identity verification tips for seamless cashless life in China.",
-                "1. Open Alipay or WeChat and go to Me -> Settings -> Account & Security.\n2. Complete passport real-name verification using the exact uppercase name order printed on your passport.\n3. Add your Chinese UnionPay debit card linked to your registered +86 phone number.\n4. Enable small-amount password-free payment for metro rides and convenience stores.",
-                "alipay,wechat,unionpay,banking",
-            ),
-            (
-                "sim-campus-network",
-                "Connecting to Eduroam & Campus Wi-Fi on Laptop and Phone",
-                "Quick configuration guide for university internet access.",
-                "Select the `eduroam` SSID, enter your full university email address as username, and use your unified campus portal password. For China telecom SIM registration, visit the North Gate kiosk with your original passport.",
-                "wifi,eduroam,sim,internet",
-            ),
-        ]
-        for cat_slug, title, summary, body, tags in articles:
+        for article in STARTER_ARTICLES:
             KnowledgeArticle.objects.get_or_create(
-                title=title,
+                title=article["title"],
                 defaults={
-                    "category": cat_map[cat_slug],
-                    "summary": summary,
-                    "body": body,
-                    "tags": tags,
+                    "category": cat_map[article["category"]],
+                    "summary": article["summary"],
+                    "body": article["body"],
+                    "tags": article["tags"],
                     "status": KnowledgeArticle.Status.PUBLISHED,
                     "author": admin_user,
                 },

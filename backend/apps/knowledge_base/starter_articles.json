@@ -1,0 +1,23 @@
+[
+  {
+    "category": "visa-residence-permit",
+    "title": "Complete Checklist for China Residence Permit Extension",
+    "summary": "Avoid delays with this verified step-by-step extension checklist.",
+    "body": "## Step 1: Gather Documents\nBring your original passport, valid accommodation registration slip, current residence permit copy, and university enrollment certificate.\n\n## Step 2: Request University Support Letter\nSubmit a service request in CampusPilot AI under Visa & Residence Permit.\n\n## Step 3: Book Exit-Entry Bureau Appointment\nAfter receiving your stamped letter, schedule your in-person biometric appointment at the Municipal Exit-Entry Administration.",
+    "tags": "visa,residence,psb,extension"
+  },
+  {
+    "category": "banking-mobile-payments",
+    "title": "Step-by-Step Guide to Binding UnionPay Cards to Alipay & WeChat Pay",
+    "summary": "Fast identity verification tips for seamless cashless life in China.",
+    "body": "1. Open Alipay or WeChat and go to Me -> Settings -> Account & Security.\n2. Complete passport real-name verification using the exact uppercase name order printed on your passport.\n3. Add your Chinese UnionPay debit card linked to your registered +86 phone number.\n4. Enable small-amount password-free payment for metro rides and convenience stores.",
+    "tags": "alipay,wechat,unionpay,banking"
+  },
+  {
+    "category": "sim-campus-network",
+    "title": "Connecting to Eduroam & Campus Wi-Fi on Laptop and Phone",
+    "summary": "Quick configuration guide for university internet access.",
+    "body": "Select the `eduroam` SSID, enter your full university email address as username, and use your unified campus portal password. For China telecom SIM registration, visit the North Gate kiosk with your original passport.",
+    "tags": "wifi,eduroam,sim,internet"
+  }
+]

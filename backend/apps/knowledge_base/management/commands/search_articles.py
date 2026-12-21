@@ -109,12 +109,17 @@ class Command(BaseCommand):
         if not path.exists():
             raise CommandError("Run export_passages and embed_articles.py first.")
         import numpy as np
-        from sentence_transformers import SentenceTransformer
 
         with np.load(path, allow_pickle=False) as index:
             name = "sentence-transformers/all-MiniLM-L6-v2"
             if index["model"].item() != name:
                 raise CommandError("Unexpected embedding model. Rebuild the index.")
-            model = SentenceTransformer(name, device="cpu", local_files_only=True)
-            queries = model.encode(questions, normalize_embeddings=True, convert_to_numpy=True)
+            # A fresh MCP process can rank fixed questions without loading PyTorch.
+            known = index["questions"].tolist() if "questions" in index else []
+            if "query_vectors" in index and all(q in known for q in questions):
+                queries = index["query_vectors"][[known.index(q) for q in questions]]
+            else:
+                from sentence_transformers import SentenceTransformer
+                model = SentenceTransformer(name, device="cpu", local_files_only=True)
+                queries = model.encode(questions, normalize_embeddings=True, convert_to_numpy=True)
             return list(rank(index, queries, passages))

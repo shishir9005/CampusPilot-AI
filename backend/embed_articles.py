@@ -5,6 +5,8 @@ from pathlib import Path
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
+from apps.knowledge_base.guidance import TOPICS
+
 folder = Path(__file__).resolve().parent / ".rag"
 rows = json.loads((folder / "passages.json").read_text())
 if not rows:
@@ -22,15 +24,22 @@ if max(lengths) > model.max_seq_length:
 
 vectors = model.encode(texts, normalize_embeddings=True, convert_to_numpy=True)
 assert vectors.shape == (len(rows), 384) and np.isfinite(vectors).all()
+# The agent sends exactly these reviewed questions through MCP.
+questions = [question for question, _ in TOPICS.values()]
+query_vectors = model.encode(questions, normalize_embeddings=True, convert_to_numpy=True)
+assert query_vectors.shape == (len(questions), 384) and np.isfinite(query_vectors).all()
 metadata = {key: np.array([r[key] for r in rows])
             for key in ("id", "part", "updated_at", "title")}
 path = folder / "article_vectors.npz"
 temporary = path.with_suffix(".tmp.npz")
-np.savez_compressed(temporary, vectors=vectors, model=name, **metadata)
+np.savez_compressed(temporary, vectors=vectors, model=name, questions=questions,
+                    query_vectors=query_vectors, **metadata)
 with np.load(temporary, allow_pickle=False) as saved:
     assert saved["model"].item() == name
     for key, values in metadata.items():
         np.testing.assert_array_equal(saved[key], values)
+    np.testing.assert_array_equal(saved["query_vectors"], query_vectors)
+    np.testing.assert_array_equal(saved["questions"], questions)
     restored = saved["vectors"]
     np.testing.assert_array_equal(restored, vectors)
     np.testing.assert_allclose(np.linalg.norm(restored, axis=1), 1, atol=1e-5)

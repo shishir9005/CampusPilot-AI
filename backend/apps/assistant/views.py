@@ -1,5 +1,3 @@
-import re
-
 from asgiref.sync import async_to_sync
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
@@ -7,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema
 
+from apps.knowledge_base.guidance import topic_for
 from .tools import get_request_status, search_guidance
 
 
@@ -14,17 +13,6 @@ class Question(serializers.Serializer):
     question = serializers.CharField(max_length=500)
     request_id = serializers.IntegerField(min_value=1, max_value=2**63-1, required=False)
     prepare_draft = serializers.BooleanField(default=False)
-
-
-def topic_for(text):
-    if re.search(r"\b(ac|air conditioner|air conditioning|cooling)\b", text):
-        if re.search(r"\b(costs?|price|fees?|much|charge)\b", text):
-            return "price"
-        if re.search(r"\b(report|broken|repair|leak\w*|cooling|fix|maintenance|working)\b", text):
-            return "ac"
-    if re.search(r"\benrol+l?ment certificate\b|proof of enrol", text):
-        return "enrollment"
-    return None
 
 
 @extend_schema(request=Question, responses={200: dict})
@@ -44,7 +32,7 @@ def ask(request):
         return Response(result)
 
     # Only approved questions can leave the server. Other queries search locally.
-    topic = topic_for(question.lower())
+    topic = topic_for(question)
     if data["prepare_draft"]:
         if request.user.is_admin_role:
             from rest_framework.exceptions import PermissionDenied
@@ -68,6 +56,6 @@ def ask(request):
                 return Response(result)
     matches = search_guidance(question)
     result.update(matches, actions=["search_guidance"], draft=None, answer=None)
-    result["notice"] = ("Related articles only. Check the source for your specific question."
-                        if matches["sources"] else "No matching guidance found.")
+    result["notice"] = ("I can’t verify an answer to that question. These articles may be related."
+                        if matches["sources"] else "I can’t verify an answer from the published guides.")
     return Response(result)

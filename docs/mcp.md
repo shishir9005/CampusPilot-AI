@@ -19,10 +19,10 @@ These are backend building blocks. Model-directed tool choice, the assistant end
 
 ## One agent turn
 
-Install the MCP dependencies above and seed the demo articles. Follow the [model setup](embeddings.md) for the local index and backend key. Run `python manage.py agent_demo repair` from the backend. This command contacts the configured provider when a key is present. Other topics are ac, enrollment, price and weather. Use fictional data only.
+Install the MCP dependencies above and seed the demo articles. Follow the [model setup](embeddings.md) for the local index and backend key. Run `python manage.py agent_demo repair` from the backend. This command contacts the configured provider when a key is present. Supported topics include permit, payment, wifi, ac, scholarship, enrollment, card, insurance, airport and housing. Use price and weather to check refusals. Use fictional data only.
 
 1. Django maps a fixed topic to a safe question. The planner sends only the demo intent, completed action names and function descriptions. Each model selection must contain at most one allowed call with empty arguments.
-2. Django supplies trusted arguments. The MCP client retrieves published passages. Only the seven fixed demo bodies in demo_articles.json qualify for external quote selection. The model must return an exact substring or decline.
+2. Django supplies trusted arguments. The MCP client retrieves published passages. Only the ten reviewed title and body pairs in starter_articles.json and demo_articles.json qualify for external quote selection. The model must return an exact substring or decline.
 3. Only a student repair intent with verified housing evidence can reach a second selection. The model may select prepare_request. Django resolves the active category and supplies editable demo fields. The result requires student confirmation. No submission tool exists.
 4. For a status turn the authenticated caller supplies the ticket ID locally. The model sees only a generic status intent. The CLI deliberately excludes status because it has no authenticated student.
 

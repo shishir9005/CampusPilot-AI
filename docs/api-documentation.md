@@ -62,6 +62,6 @@ The student page at `/student/assistant` calls `POST /api/v1/assistant/ask/` wit
 
 The response contains actions, sources, nullable answer and nullable draft. Optional mode, notice and status describe the outcome. An empty answer with related sources means the student should check the cited material. Invalid inputs return 400, missing authentication 401, forbidden drafting 403 and hidden or missing tickets 404.
 
-Only approved AC and enrollment topics use standard model questions. Other questions search local content. Install the [MCP dependencies](mcp.md) and follow the [index and provider setup](embeddings.md) for model assistance. The basic web install supports local search and ticket status.
+Each of the ten demo guides has one standard model question. Unrecognized or ambiguous questions search locally and return a notice with up to three related sources. Only AC repair supports drafting. Install the [MCP dependencies](mcp.md) and follow the [index and provider setup](embeddings.md) for model assistance. The basic web install supports local search and ticket status.
 
 Cancel discards the editable draft. Confirm sends the reviewed fields to `POST /api/v1/requests/` with a single idempotency key reused on retry. The assistant endpoint never submits a request.

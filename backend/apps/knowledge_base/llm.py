@@ -12,7 +12,7 @@ class Unavailable(Exception):
     pass
 
 
-def select_quote(question, passages, *, groq_model=None):
+def select_quote(question, passages, *, groq_model=None, usage=None):
     provider = "groq" if groq_model else os.getenv("LLM_PROVIDER", "groq").strip().lower()
     if provider == "groq":
         host, path = "api.groq.com", "/openai/v1/chat/completions"
@@ -57,7 +57,10 @@ def select_quote(question, passages, *, groq_model=None):
         response = conn.getresponse()
         if response.status != 200:
             raise Unavailable(f"HTTP {response.status}")
-        content = json.loads(response.read(65536))["choices"][0]["message"]["content"]
+        payload = json.loads(response.read(65536))
+        content = payload["choices"][0]["message"]["content"]
+        if usage is not None and isinstance(payload.get("usage"), dict):
+            usage["tokens"] = payload["usage"].get("total_tokens")
         result = json.loads(content)
     except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError) as exc:
         raise Unavailable("Provider or response error") from exc

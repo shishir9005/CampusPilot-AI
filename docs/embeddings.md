@@ -54,3 +54,10 @@ Check Groq account limits before live use. The Groq model ID does not enforce a 
 Run `python manage.py ask_demo ac --live` to send the fixed question and up to three matching demo passages to the selected service and its inference provider. Only exact bodies from demo_articles.json qualify. Adding `--keywords` changes local retrieval only. Remove `--live` for an offline run.
 
 One request asks for an exact quote or an empty object. Django checks the quote against the cited source and checks the current published revision again. These checks verify provenance, not relevance. For price, check that the model declines instead of quoting unrelated guidance. Provider errors return local references only. This command does not perform tool selection or create tickets.
+
+## Compare three Groq models
+
+1. Create a project key at [GroqCloud](https://console.groq.com/keys). Put it after `GROQ_API_KEY=` in the ignored `backend/.env`. Keep Qwen as default. To try a single alternative, set `GROQ_MODEL` to `openai/gpt-oss-20b` or `openai/gpt-oss-120b`. OpenRouter stays an explicit secondary provider.
+2. In the seeded backend with the same database settings as above, run `python manage.py benchmark_groq`. The offline check verifies matching published article bodies by SHA-256 and checks expected phrases. No key is needed.
+3. Run `python manage.py benchmark_groq --live` to send 33 requests to Groq. It overrides provider and model for each call without changing your settings. Allow about four minutes and check your account limits first. A provider or validation error stops the run.
+4. Review the quotes, elapsed seconds and reported total tokens per response. Each model gets the same ten single-passage questions and one unsupported price question. A point means the verified quote contains the expected phrase or the model declined the price question. Inspect relevance manually. This isolates quote selection from retrieval and tool calling. A perfect phrase score alone does not prove factual accuracy.

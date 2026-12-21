@@ -1,0 +1,57 @@
+[
+  {
+    "question": "What documents should I gather for a residence permit extension?",
+    "expected": "passport",
+    "sha256": "bda2b3aa375a5902ed6ae68020cbbb97fc986837bd2fe092d396f1f37069e362"
+  },
+  {
+    "question": "Which settings menu should I open in Alipay?",
+    "expected": "account & security",
+    "sha256": "87806dabeddb45b38c548bcadc31f1bab3290c9fdb9c0d3e175aa70119d4bd32"
+  },
+  {
+    "question": "Which campus Wi-Fi network should I select?",
+    "expected": "eduroam",
+    "sha256": "edb7f88cf747ca424009bf86411911f84f0325f02cdb039bdac4a1ed9ee4c3f2"
+  },
+  {
+    "question": "Which category handles broken dorm air conditioners?",
+    "expected": "housing & psb",
+    "sha256": "dc34e1b4394f2bd9a6499ffa6ac3bbd5283fcd6159a561b26a2c07b51838fe57"
+  },
+  {
+    "question": "Which category handles scholarship enquiries?",
+    "expected": "academic & registration",
+    "sha256": "5bf7e26286a5f2441b66ba2b5a525a880d61039f62f178e89fda5f0089266750"
+  },
+  {
+    "question": "Which service offers proof of enrollment?",
+    "expected": "official enrollment certificate",
+    "sha256": "813eb49af795e416be5c051ebb3f26366469109cb14be00a76cfe8362a3ddb11"
+  },
+  {
+    "question": "Who should I contact to suspend a lost student ID?",
+    "expected": "campus card office",
+    "sha256": "7c1466ccd32dc134b27b818777338a22e155b4a6ee68a6794956730d88f292cb"
+  },
+  {
+    "question": "Which service handles insurance claims?",
+    "expected": "comprehensive medical insurance",
+    "sha256": "b4e0ea744996a1a20ee18e819bee49b7a7f737761ed4f24c415afd4328dcfeb7"
+  },
+  {
+    "question": "Which category should I use to ask about airport pickup?",
+    "expected": "transit & high-speed rail",
+    "sha256": "48710d8a83c888a01ab1444e893f8d7d2a17a17f0671d7b67142320964b882c5"
+  },
+  {
+    "question": "Where should I look for the off-campus registration guide?",
+    "expected": "housing & psb",
+    "sha256": "ab82d1eae395fa151c6d2d2167c488ea4be90add31d05c4f98420af89d46e503"
+  },
+  {
+    "question": "How much does dorm AC repair cost?",
+    "expected": null,
+    "sha256": "dc34e1b4394f2bd9a6499ffa6ac3bbd5283fcd6159a561b26a2c07b51838fe57"
+  }
+]

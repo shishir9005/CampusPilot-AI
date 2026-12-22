@@ -47,6 +47,14 @@ Configure the backend variables from `.env.example`:
 Configure the frontend variable on Vercel:
 - `VITE_API_BASE_URL=https://<your-backend-domain>/api/v1`
 
+### MySQL sandbox
+
+Store the connection URI in the backend environment only. It overrides DB_ENGINE. For local tests with SQLite, set DATABASE_URL to an empty string in the process environment. Run migrations against an empty database. The standalone SQL script targets a separate schema and must not be imported over migrated data.
+
+Ordinary MySQL URLs use CA and DNS verification. The FreeDB demo host uses a certificate without a DNS name. Supply its dashboard CA as a private file, set MYSQL_CA_FILE to the absolute path on the host and set MYSQL_SERVER_SHA256 to the SHA-256 fingerprint of the verified server certificate in hexadecimal. Django and its MCP worker verify the CA and that specific certificate. If the certificate changes, verify the replacement independently before updating the fingerprint. Never copy a local filesystem path into a remote service.
+
+Use fictional data only. Export a private backup before the temporary sandbox expires. Keep SEED_DEMO disabled for a database that is already initialized.
+
 ## 3. Cloud Build & Start Commands (Backend)
 - Included deployment manifests: [backend/Procfile](../backend/Procfile) and [render.yaml](../render.yaml) (with `/api/v1/health/` health check).
 - **Root Directory:** `backend`

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Eye } from 'lucide-react';
-import { knowledgeBaseApi } from '../../services/domainServices';
-import { GlassBadge, GlassCard, GlassLoadingIndicator, GlassModal, GlassSearchBar } from '../../components/glass';
+import { categoryService, knowledgeBaseApi } from '../../services/domainServices';
+import { GlassBadge, GlassCard, GlassInput, GlassLoadingIndicator, GlassModal, GlassSearchBar } from '../../components/glass';
 import { EmptyState } from '../../components/common/EmptyState';
 import { formatDate } from '../../utils/formatters';
 
@@ -11,14 +11,24 @@ export function KnowledgeBasePage() {
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [categories, setCategories] = useState([]);
+  const [category, setCategory] = useState('');
   useEffect(() => {
+    categoryService.list().then(setCategories).catch(() => setCategories(null));
+  }, [retry]);
+
+  useEffect(() => {
+    let active = true;
     setLoading(true);
-    knowledgeBaseApi
-      .listArticles({ search: search || undefined, page_size: 40 })
-      .then((d) => setArticles(Array.isArray(d) ? d : d.results || []))
-      .catch(() => setArticles([]))
-      .finally(() => setLoading(false));
-  }, [search]);
+    setFailed(false);
+    knowledgeBaseApi.listArticles({ search: search || undefined, category: category || undefined, page_size: 40 })
+      .then(data => { if (active) setArticles(Array.isArray(data) ? data : data.results || []); })
+      .catch(() => { if (active) setFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [search, retry, category]);
 
   const openArticle = async (article) => {
     try {
@@ -33,8 +43,15 @@ export function KnowledgeBasePage() {
     <div className="space-y-5">
       <GlassSearchBar value={search} onChange={setSearch} placeholder="Search guides & checklists..." className="w-full md:w-96" />
 
+      {categories ? (
+        <GlassInput className="w-full md:w-96" label="Filter by category" type="select" value={category}
+          onChange={e => setCategory(e.target.value)}
+          options={[{ value: '', label: 'All categories' }, ...categories.map(c => ({ value: String(c.id), label: c.name }))]} />
+      ) : <button onClick={() => setRetry(v => v + 1)}>Retry loading categories</button>}
       {loading ? (
         <GlassLoadingIndicator variant="card" rows={3} />
+      ) : failed ? (
+        <div role="alert" className="text-sm">Could not load results. <button className="underline" onClick={() => setRetry(v => v + 1)}>Retry</button></div>
       ) : articles.length === 0 ? (
         <EmptyState title="No guides found" description="Try another search query." />
       ) : (

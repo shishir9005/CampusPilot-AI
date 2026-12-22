@@ -12,14 +12,19 @@ export function AnnouncementsPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
 
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    announcementApi
-      .list({ search: search || undefined, page_size: 30 })
-      .then((d) => setItems(Array.isArray(d) ? d : d.results || []))
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false));
-  }, [search]);
+    setFailed(false);
+    announcementApi.list({ search: search || undefined, page_size: 40 })
+      .then(data => { if (active) setItems(Array.isArray(data) ? data : data.results || []); })
+      .catch(() => { if (active) setFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [search, retry]);
 
   return (
     <div className="space-y-5 max-w-4xl">
@@ -27,6 +32,8 @@ export function AnnouncementsPage() {
 
       {loading ? (
         <GlassLoadingIndicator variant="card" rows={3} />
+      ) : failed ? (
+        <div role="alert" className="text-sm">Could not load results. <button className="underline" onClick={() => setRetry(v => v + 1)}>Retry</button></div>
       ) : items.length === 0 ? (
         <EmptyState title="No announcements published" description="Check back later for campus updates." />
       ) : (

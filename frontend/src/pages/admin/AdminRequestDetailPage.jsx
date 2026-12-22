@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Paperclip, Save, Send, Trash2 } from 'lucide-react';
-import { requestApi } from '../../services/domainServices';
+import { adminApi, requestApi } from '../../services/domainServices';
 import { useToast } from '../../context/ToastContext';
 import { extractApiError, formatDateTime, formatFileSize } from '../../utils/formatters';
 import { GlassBadge, GlassButton, GlassCard, GlassInput, GlassLoadingIndicator } from '../../components/glass';
@@ -14,6 +14,13 @@ export function AdminRequestDetailPage() {
 
   const [req, setReq] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [handlers, setHandlers] = useState([]);
+  const [handler, setHandler] = useState('');
+  useEffect(() => {
+    adminApi.listUsers({ role: 'ADMIN', is_active: 'true', page_size: 100 })
+      .then(data => setHandlers(data.results || data))
+      .catch(() => setHandlers(null));
+  }, []);
   const [statusVal, setStatusVal] = useState('PENDING');
   const [priorityVal, setPriorityVal] = useState('NORMAL');
   const [remarks, setRemarks] = useState('');
@@ -27,6 +34,7 @@ export function AdminRequestDetailPage() {
       .then((d) => {
         setReq(d);
         setStatusVal(d.status);
+        setHandler(String(d.assigned_to ?? ''));
         setPriorityVal(d.priority);
         setRemarks(d.admin_remarks || '');
       })
@@ -42,6 +50,7 @@ export function AdminRequestDetailPage() {
     try {
       await requestApi.update(id, {
         status: statusVal,
+        ...(handler !== String(req.assigned_to ?? '') ? { assigned_to: handler ? Number(handler) : null } : {}),
         priority: priorityVal,
         admin_remarks: remarks,
         remark: remarks || `Status updated to ${statusVal}.`,
@@ -144,6 +153,12 @@ export function AdminRequestDetailPage() {
         <div className="space-y-5">
           <GlassCard header={<h3 className="text-section-heading">Workflow Action</h3>}>
             <form onSubmit={handleUpdate} className="space-y-4">
+              {handlers ? <GlassInput label="Assigned administrator" type="select" value={handler}
+                onChange={e => setHandler(e.target.value)}
+                options={[
+                  { value: '', label: 'Unassigned' },
+                  ...handlers.map(user => ({ value: String(user.id), label: user.full_name || user.username })),
+                ]} /> : <p role="alert">Could not load administrators. Reopen this request to retry.</p>}
               <GlassInput
                 label="Status"
                 type="select"

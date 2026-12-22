@@ -66,3 +66,38 @@ Result: **`✓ built`** with 0 errors (2,117 modules transformed into `frontend/
 - Live MySQL 8.0 migration + `database/schema.sql` import verification against a running MySQL 8.0 server.
 - Cloud deployment smoke test on Vercel + Render/Railway + managed MySQL + S3/R2.
 - Cross-device visual inspection at `1280px` and `390px`.
+
+## 6. Functional acceptance case register
+
+The course requires at least 15 functional cases with a Pass/Fail result. The older 13 automated results above apply to the 2026-12-21 revision and must not be presented as a run of the current working tree. The following cases are the repeatable acceptance plan. **Not run** means no current end-to-end result has been recorded; it is not a pass.
+
+| Case | Action and expected result | Current result |
+|---|---|---|
+| FT01 | Register a student; account is created without staff privileges. | Not run |
+| FT02 | Register with a supplied admin role; request is rejected. | Not run |
+| FT03 | Log in and log out; a revoked refresh token is refused. | Not run |
+| FT04 | Open a protected API without a token; receive 401. | Not run |
+| FT05 | Open an admin API as a student; receive 403. | Not run |
+| FT06 | Search the service directory; matching items appear. | Not run |
+| FT07 | Open a service detail; its content and category display. | Not run |
+| FT08 | Submit a request once; one pending ticket appears. | Not run |
+| FT09 | Submit the same confirmation twice; one ticket appears. | Not run |
+| FT10 | Open another student's ticket ID; receive 404. | Not run |
+| FT11 | Edit a pending own ticket; changes persist. | Not run |
+| FT12 | Edit a ticket after work starts; receive 403. | Not run |
+| FT13 | Admin assigns and updates a ticket; student sees the new status. | Not run |
+| FT14 | Admin replies; student sees the reply after signing in again. | Not run |
+| FT15 | Admin publishes an article; student search finds it. | Not run |
+| FT16 | Admin withdraws an article; student search no longer finds it. | Not run |
+| FT17 | Submit a request without AI access; manual path still works. | Not run |
+| FT18 | Restart the service; ticket and reply remain stored. | Not run |
+
+## 7. Current verification and bug record
+
+On 2026-12-23, `npm run build` completed successfully with 2,129 modules. Vite reported a bundle size warning for the 914 kB JavaScript chunk. The current backend suite was not run in this environment because the available Python installations do not include Django or pytest. Live MySQL and deployment checks remain pending.
+
+| ID | Severity | Finding | Fix status |
+|---|---|---|---|
+| B01 | Medium | Frontend production bundle exceeds Vite's 500 kB warning threshold. | Open; build succeeds, split routes before a performance claim. |
+| B02 | High | Current backend revision lacks a recorded test run in this environment. | Open; install backend dependencies and rerun pytest. |
+| B03 | High | Public deployment and restart persistence have no observed result. | Open; verify on the final host if pursuing SRS N08 or deployment bonus. |

@@ -45,6 +45,26 @@ export function RequestDetailPage() {
     }
   };
 
+  const [edit, setEdit] = useState(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => setEdit(null), [id]);
+
+  const saveEdit = async (event) => {
+    event.preventDefault();
+    if (saving || edit.id !== id) return;
+    setSaving(true);
+    try {
+      await requestApi.update(id, { subject: edit.subject.trim(), description: edit.description.trim() });
+      setEdit(null);
+      toast.success('Request updated.');
+      load();
+    } catch (error) {
+      toast.error(extractApiError(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!window.confirm('Delete this pending request permanently?')) return;
     try {
@@ -90,6 +110,21 @@ export function RequestDetailPage() {
               <GlassBadge status={req.priority} />
               <GlassBadge status="STUDENT" label={req.category_name} />
             </div>
+            {!isAdmin && req.status === 'PENDING' && (edit?.id === id ? (
+              <form onSubmit={saveEdit} className="my-4 space-y-3">
+                <GlassInput label="Edit subject" required maxLength={180} value={edit.subject}
+                  onChange={e => setEdit({ ...edit, subject: e.target.value })} />
+                <GlassInput label="Edit description" type="textarea" required value={edit.description}
+                  onChange={e => setEdit({ ...edit, description: e.target.value })} />
+                <div className="flex flex-wrap gap-2">
+                  <GlassButton type="submit" loading={saving} disabled={!edit.subject.trim() || !edit.description.trim()}>Save changes</GlassButton>
+                  <GlassButton type="button" variant="secondary" disabled={saving} onClick={() => setEdit(null)}>Cancel</GlassButton>
+                </div>
+              </form>
+            ) : (
+              <GlassButton className="my-3" size="sm" variant="secondary"
+                onClick={() => setEdit({ id, subject: req.subject, description: req.description })}>Edit request</GlassButton>
+            ))}
             <h2 className="text-page-title" style={{ color: 'var(--text-primary)' }}>
               {req.subject}
             </h2>

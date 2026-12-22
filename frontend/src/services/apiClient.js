@@ -8,25 +8,20 @@ const apiClient = axios.create({
   timeout: 20000,
 });
 
+// Keep credentials in this tab's memory and remove any session from older builds.
+let session = null;
+try {
+  localStorage.removeItem(AUTH_STORAGE_KEY);
+} catch {
+  // Browser storage may be disabled.
+}
+
 function readTokens() {
-  try {
-    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
+  return session;
 }
 
 function saveTokens(tokens) {
-  try {
-    if (tokens) {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(tokens));
-    } else {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-    }
-  } catch {
-    // ignore storage quota errors
-  }
+  session = tokens;
 }
 
 apiClient.interceptors.request.use((config) => {
@@ -85,14 +80,15 @@ apiClient.interceptors.response.use(
       const { data } = await axios.post(`${API_BASE_URL}/auth/refresh/`, {
         refresh: auth.refresh,
       });
+      if (readTokens()?.refresh !== auth.refresh) throw new Error('Session changed');
       const updated = { ...auth, access: data.access, refresh: data.refresh || auth.refresh };
       saveTokens(updated);
-      apiClient.defaults.headers.common.Authorization = `Bearer ${data.access}`;
       processQueue(null, data.access);
       original.headers.Authorization = `Bearer ${data.access}`;
       return apiClient(original);
     } catch (refreshErr) {
       processQueue(refreshErr, null);
+      if (readTokens()?.refresh !== auth.refresh) return Promise.reject(refreshErr);
       saveTokens(null);
       window.dispatchEvent(new Event('issp:logout'));
       return Promise.reject(refreshErr);

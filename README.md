@@ -58,3 +58,14 @@ npm.cmd run dev
 
 ## License
 Released under the [MIT License](LICENSE).
+# GitHub Pages frontend
+
+The React frontend can be previewed on GitHub Pages at
+`https://shishir9005.github.io/CampusPilot-AI/` after the `Deploy frontend to GitHub Pages`
+workflow succeeds and Pages is enabled with **GitHub Actions** as its build source.
+
+GitHub Pages hosts only the static frontend. Authentication, API requests, database-backed
+content and AI features require the Django backend to be deployed separately. The frontend
+uses `/api/v1` by default; set `VITE_API_BASE_URL` in the Pages workflow build environment
+once a backend URL is available, and configure the backend's CORS/CSRF origins for the
+Pages site.

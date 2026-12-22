@@ -75,7 +75,6 @@ class ServiceRequest(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["student", "idempotency_key"],
-                condition=models.Q(idempotency_key__isnull=False),
                 name="uq_request_student_idempotency",
             )
         ]

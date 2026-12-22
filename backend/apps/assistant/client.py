@@ -19,7 +19,7 @@ async def tool_session(user):
     if user.role == "STUDENT" and not user.is_admin_role:
         allowed.add("prepare_request")
     env = {k: v for k, v in os.environ.items()
-           if k.startswith("DB_") or k in {"DATABASE_URL", "DJANGO_SETTINGS_MODULE", "HF_HOME", "REVIEWED_INDEX_ONLY", "ENABLE_EMBEDDINGS"}}
+           if k.startswith("DB_") or k in {"DATABASE_URL", "MYSQL_CA_FILE", "MYSQL_SERVER_SHA256", "DJANGO_SETTINGS_MODULE", "HF_HOME", "REVIEWED_INDEX_ONLY", "ENABLE_EMBEDDINGS"}}
     # The stdio worker never signs portal sessions or needs the provider key.
     env.update(DJANGO_SECRET_KEY=secrets.token_urlsafe(60), CAMPUSPILOT_STDIO="1")
     params = StdioServerParameters(command=sys.executable, args=["-m", "apps.assistant.server"],

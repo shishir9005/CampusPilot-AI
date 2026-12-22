@@ -188,7 +188,19 @@ def get_database_config():
 
     database_url = os.getenv("DATABASE_URL", "").strip()
     if database_url:
-        return {"default": dj_database_url.parse(database_url, conn_max_age=600)}
+        db = dj_database_url.parse(database_url, conn_max_age=60, conn_health_checks=True)
+        if db["ENGINE"] == "django.db.backends.mysql":
+            import certifi
+
+            from config.mysql_tls import mysql_tls
+            db["OPTIONS"] = {
+                "charset": "utf8mb4",
+                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+                "connect_timeout": 20,
+                **mysql_tls(db["HOST"], os.getenv("MYSQL_CA_FILE") or certifi.where(),
+                            os.getenv("MYSQL_SERVER_SHA256")),
+            }
+        return {"default": db}
 
     engine = os.getenv("DB_ENGINE", "mysql").strip().lower()
     if engine == "sqlite":

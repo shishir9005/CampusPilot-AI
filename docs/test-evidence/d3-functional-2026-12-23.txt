@@ -1,0 +1,35 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- <test-venv>/bin/python
+cachedir: .pytest_cache
+django: version: 5.2.20, settings: config.settings.dev (from ini)
+rootdir: <checkout>/backend
+configfile: pytest.ini
+plugins: django-4.10.0
+collecting ... collected 18 items
+
+tests/test_functional_ft01_ft18.py::test_ft01_register_student_without_staff_privileges PASSED [  5%]
+tests/test_functional_ft01_ft18.py::test_ft02_register_with_supplied_admin_role_rejected PASSED [ 11%]
+tests/test_functional_ft01_ft18.py::test_ft03_login_logout_revoked_refresh_refused PASSED [ 16%]
+tests/test_functional_ft01_ft18.py::test_ft04_protected_api_without_token_returns_401 PASSED [ 22%]
+tests/test_functional_ft01_ft18.py::test_ft05_admin_api_as_student_returns_403 PASSED [ 27%]
+tests/test_functional_ft01_ft18.py::test_ft06_search_service_directory_returns_matches PASSED [ 33%]
+tests/test_functional_ft01_ft18.py::test_ft07_open_service_detail_displays_content_and_category PASSED [ 38%]
+tests/test_functional_ft01_ft18.py::test_ft08_submit_request_once_creates_one_pending_ticket PASSED [ 44%]
+tests/test_functional_ft01_ft18.py::test_ft09_submit_same_confirmation_twice_creates_one_ticket PASSED [ 50%]
+tests/test_functional_ft01_ft18.py::test_ft10_open_another_students_ticket_returns_404 PASSED [ 55%]
+tests/test_functional_ft01_ft18.py::test_ft11_edit_pending_own_ticket_persists PASSED [ 61%]
+tests/test_functional_ft01_ft18.py::test_ft12_edit_ticket_after_work_starts_returns_403 PASSED [ 66%]
+tests/test_functional_ft01_ft18.py::test_ft13_admin_assigns_and_updates_ticket_student_sees_status PASSED [ 72%]
+tests/test_functional_ft01_ft18.py::test_ft14_admin_replies_student_sees_after_relogin PASSED [ 77%]
+tests/test_functional_ft01_ft18.py::test_ft15_admin_publishes_article_student_search_finds_it PASSED [ 83%]
+tests/test_functional_ft01_ft18.py::test_ft16_admin_withdraws_article_student_search_excludes_it PASSED [ 88%]
+tests/test_functional_ft01_ft18.py::test_ft17_submit_request_without_ai_access_manual_path_works PASSED [ 94%]
+tests/test_functional_ft01_ft18.py::test_ft18_ticket_and_reply_persist_across_relogin PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_functional_ft01_ft18.py: 18 warnings
+  <test-venv>/lib/python3.12/site-packages/django/core/handlers/base.py:61: UserWarning: No directory at: <checkout>/backend/staticfiles/
+    mw_instance = middleware(adapted_handler)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 18 passed, 18 warnings in 12.05s =======================

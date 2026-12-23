@@ -6,31 +6,55 @@
 
 ```mermaid
 flowchart LR
-  subgraph Client["Presentation Tier (React 18 + Vite)"]
-    UI["Liquid Glass UI (15 Primitives)"]
-    Router["Role-Guarded Routes"]
-    API["Axios Client + JWT Refresh Queue"]
+  subgraph Client["Presentation tier (React 18 + Vite)"]
+    UI["Student and admin portals"]
+    AssistUI["AI assistant and draft review"]
+    SupportUI["Support messenger and audio calls"]
+    API["Axios API client, JWT refresh"]
   end
 
-  subgraph Server["Application Tier (Django 5 + DRF)"]
-    Auth["accounts (JWT, RBAC, Audit)"]
-    Svc["services (10 Categories, CRUD)"]
-    Req["requests (Workflow, Uploads, Logs)"]
-    Ann["announcements (Priority, Broadcast)"]
-    Notif["notifications (Event-Driven)"]
-    KB["knowledge_base (FAQs, Articles, Stats)"]
+  subgraph Server["Application tier (Django 5 + DRF)"]
+    Auth["Accounts, JWT, RBAC, audit"]
+    Svc["Services and categories"]
+    Req["Service requests, attachments, status, comments"]
+    Ann["Announcements"]
+    Notif["Notifications and support messaging / call signaling"]
+    KB["Knowledge base and published guides"]
+    Profile["Student profiles and private documents"]
+    AI["Authenticated assistant endpoint"]
+    Agent["Agent orchestration and evidence checks"]
+    MCP["Local MCP: search_guidance, prepare_request"]
   end
 
-  subgraph Data["Persistence Tier (MySQL 8.0 3NF)"]
-    DB[("issp_db (InnoDB, utf8mb4)")]
-    Media[("Local / S3 / R2 Media Storage")]
+  subgraph Data["Persistence tier"]
+    DB[("Relational DB: SQLite local tests; MySQL 8.0 schema; PostgreSQL deployment target")]
+    Media[("Private media: local storage or S3-compatible bucket")]
+    Index[("Local reviewed-guide MiniLM index")]
   end
+  Provider["Configured LLM provider (Groq / optional OpenRouter)"]
 
-  UI --> Router --> API
-  API -- "HTTPS JSON / Multipart" --> Server
-  Auth & Svc & Req & Ann & Notif & KB --> DB
-  Req --> Media
+  UI --> API
+  AssistUI --> API
+  SupportUI --> API
+  API -- "HTTPS JSON / multipart" --> Server
+  Auth & Svc & Req & Ann & Notif & KB & Profile --> DB
+  Req & Notif & Profile --> Media
+  AI --> Agent
+  Agent --> MCP
+  MCP --> KB
+  MCP --> Index
+  Agent -- "Reviewed public content / fixed safe intent only" --> Provider
+  Agent -- "Draft only; no ticket creation" --> AssistUI
+  AssistUI -- "Explicit confirmation via normal request endpoint" --> API
 ```
+
+The assistant is exposed at `POST /api/v1/assistant/ask/` and requires authentication. For supported topics, Django orchestrates a bounded turn with up to two tool calls and three model requests. The local MCP server runs through stdio, retrieves published guidance, and can prepare an editable dorm AC repair draft. The model does not receive private records or the student's raw ticket ID. Django verifies quotations against the current published evidence. Request status lookup is local and limited to the authenticated user's permissions. The normal ticket endpoint handles explicit student confirmation and idempotency. A cancelled draft creates no ticket.
+
+The semantic index uses ten reviewed guides with MiniLM embeddings (384 dimensions). Local keyword retrieval and manual submission remain available without model access. Student profile files use authenticated download endpoints. Support chat and WebRTC call signaling are handled by the notifications module, with role checks at the API boundary.
+
+**Verification boundary:** The D-3 report records local SQLite tests. The MySQL schema is a supported design target; live MySQL migration, cloud PostgreSQL deployment and actual restart persistence are separate checks, not verified by local tests.
+
+See [API documentation](api-documentation.md), [MCP tools](mcp.md), [knowledge index and model setup](embeddings.md), [current test evidence](test-report.md), and [deployment guide](deployment-guide.md).
 
 ## 2. Database Entity Relationships (3NF)
 
@@ -49,9 +73,15 @@ erDiagram
   requests_service_request ||--o{ requests_attachment : has
   requests_service_request ||--o{ requests_status_log : tracks
   requests_service_request ||--o{ requests_comment : contains
+  accounts_user ||--o| sp_student_profile : has
+  accounts_user ||--o{ sp_student_document : owns
+  sp_student_document ||--o{ sp_document_verification : reviewed_in
+  accounts_user ||--o{ notifications_support_message : student_thread
 ```
 
-The authoritative MySQL 8.0 DDL lives in [database/schema.sql](../database/schema.sql) and stays synchronized with Django migrations under `backend/apps/*/migrations/`.
+The diagram shows representative relationships rather than every table and foreign key. Profile, document verification and support-message relationships are taken from the SQL schema; the local AI index does not store student questions.
+
+The MySQL 8.0 reference DDL lives in [database/schema.sql](../database/schema.sql). Django migrations under `backend/apps/*/migrations/` define runtime database creation. Validate the standalone DDL and migrations on separate empty schemas before claiming live MySQL verification.
 
 ## 3. Liquid Glass Design System
 

@@ -45,36 +45,36 @@ export function LandingPage() {
   return (
     <div className="min-h-screen px-4 sm:px-6 lg:px-10 py-5 max-w-7xl mx-auto space-y-10">
       {/* Top Floating Nav */}
-      <header className="glass-surface rounded-full px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5">
+      <header className="glass-surface rounded-full px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <span
-            className="w-9 h-9 rounded-2xl flex items-center justify-center text-white shadow-sm"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0"
             style={{ background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))' }}
           >
-            <Compass className="w-5 h-5" />
+            <Compass className="w-4 h-4 sm:w-5 sm:h-5" />
           </span>
-          <span className="text-sm sm:text-base font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+          <span className="text-sm sm:text-base font-bold tracking-tight whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
             CampusPilot
           </span>
         </Link>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={cycleTheme}
             aria-label="Toggle theme"
-            className="w-9 h-9 rounded-full glass-subtle flex items-center justify-center"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full glass-subtle flex items-center justify-center shrink-0"
             style={{ color: 'var(--text-primary)' }}
           >
             <ThemeIcon className="w-4 h-4" />
           </button>
           <Link to="/admin/login" className="hidden sm:inline-block">
-            <GlassButton variant="ghost" size="sm">Admin</GlassButton>
+            <GlassButton variant="ghost" size="sm" className="whitespace-nowrap">Admin</GlassButton>
           </Link>
-          <Link to="/login">
-            <GlassButton variant="secondary" size="sm">Sign in</GlassButton>
+          <Link to="/login" className="shrink-0">
+            <GlassButton variant="secondary" size="sm" className="whitespace-nowrap !px-3 sm:!px-4">Sign in</GlassButton>
           </Link>
-          <Link to="/register">
-            <GlassButton size="sm">Get Started</GlassButton>
+          <Link to="/register" className="hidden sm:inline-block shrink-0">
+            <GlassButton size="sm" className="whitespace-nowrap">Get Started</GlassButton>
           </Link>
         </div>
       </header>

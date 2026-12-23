@@ -18,3 +18,4 @@ LOCAL*
 /backend/media/
 
 /backend/.hf-cache/
+.vercel

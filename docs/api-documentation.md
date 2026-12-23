@@ -1,6 +1,6 @@
 # API Documentation (v1) — D-2 Final Contract
 
-**Revision:** 2026-12-23. This reference describes the implemented Django REST API, not the initial proposed contract. Base URL: `http://127.0.0.1:8000/api/v1/`. Interactive API schema: `/api/docs/` (Swagger), `/api/redoc/` and `/api/schema/`.
+**Revision:** 2026-12-23 (complete route inventory). This reference describes the implemented Django REST API, not the initial proposed contract. Base URL: `http://127.0.0.1:8000/api/v1/`. Interactive API schema: `/api/docs/` (Swagger), `/api/redoc/` and `/api/schema/`.
 
 ## Conventions
 
@@ -97,7 +97,9 @@ Ticket status values: PENDING, UNDER_REVIEW, APPROVED, REJECTED, COMPLETED. Prio
 | POST | `notifications/mark-all-read/` | Signed in, own | None | 200 `{marked_read}`; 401 |
 | GET | `admin/statistics/` | Admin | None | 200 `{kpis,requests_by_status,requests_by_category,requests_by_month}`; 401/403 |
 | GET | `settings/` or `settings/{key}/` | Public read | Query page/page_size for list; optional key path | 200 Paginated<Setting> or Setting; public only sees is_public; 404 |
-| PATCH / PUT | `settings/{key}/` | Admin | key path; value,description,is_public (PATCH partial) | 200 Setting; 400/401/403/404 |
+| POST | `settings/` | Admin | key (unique, max 100 chars); optional value,description,is_public | 201 Setting; 400 duplicate/invalid key, 401/403 |
+| PATCH / PUT | `settings/{key}/` | Admin | key path; writable key,value,description,is_public (PATCH partial; key required for full PUT) | 200 Setting; 400/401/403/404 |
+| DELETE | `settings/{key}/` | Admin | Path key | 204; 401/403/404 |
 
 **AssistantResult:** actions[], sources[], nullable answer, nullable draft; optional mode, notice and status. Sources have IDs, titles and excerpts; the exact citation payload is defined by [assistant source](../backend/apps/assistant/views.py) and [tools](../backend/apps/assistant/tools.py). The status operation returns reference_code and status from an authenticated local lookup. Draft flow currently supports the reviewed dorm AC repair topic. Unsupported queries can return related local sources without invented answers. If inference is unavailable, use local guidance and normal manual submission. See [MCP](mcp.md) and [embeddings](embeddings.md).
 
@@ -105,25 +107,47 @@ Ticket status values: PENDING, UNDER_REVIEW, APPROVED, REJECTED, COMPLETED. Prio
 
 ## 6. Implemented extension endpoints
 
-The tables above already exceed the required 12 documented operations. The following additional routes describe the final modules. The linked serializers remain the detailed field reference for nested profile sections.
+The tables above already exceed the required 12 documented operations. The following additional routes cover the implemented student dashboard, profile, support and WebRTC signalling modules. The linked serializers remain the detailed field reference for nested profile sections.
 
 | Method | Path | Who | Request / parameters | Response / errors |
 |---|---|---|---|---|
+| GET | `student-profile/dashboard/` | Signed in, own | None | 200 DashboardSummary; 401 |
+| GET | `student-profile/search/` | Signed in, own requests | Query q (trimmed; fewer than 2 characters gives empty results) | 200 SearchResult (up to 5 matches per group); 401 |
 | GET | `student-profile/me/` | Signed in, own | Query reveal=true optional; defaults masked | 200 Profile payload (user, personal, passport, visa, addresses, emergency_contacts, academic, accommodation, insurance, documents, completion, change_logs, can_view_sensitive); 401 |
-| PATCH | `student-profile/me/{section}/` | Signed in, own | Section path and permitted section fields | 200 updated section; 400/401/404 unknown section |
+| PATCH | `student-profile/me/{section}/` | Signed in, own | Section: personal, passport, visa, present-address, permanent-address, academic, accommodation or insurance; permitted section fields (see serializers) | 200 updated section; 400/401/404 unknown section |
+| POST | `student-profile/me/photo/` | Signed in, own | Multipart photo or file; JPG/JPEG/PNG/WebP ≤5 MiB; content signature validation | 200 {has_profile_photo,photo_endpoint,content_type}; 400 missing/invalid file, 401 |
+| DELETE | `student-profile/me/photo/` | Signed in, own | None | 204 (also clears avatar); 401 |
+| GET | `student-profile/photo/{user_id}/` | Owner / Admin | Path user_id; optional cache-buster v is ignored by the view | 200 private image stream (no-store); 401/403 other user, 404 absent photo/user |
+| GET | `student-profile/me/emergency-contacts/` | Signed in, own | None | 200 EmergencyContact[] (unpaginated); 401 |
+| POST | `student-profile/me/emergency-contacts/` | Signed in, own | full_name,relationship,primary_phone; optional country,phone_country_code,alternative_phone,email,full_address,is_primary | 201 EmergencyContact; 400 validation, 401 |
+| PATCH | `student-profile/me/emergency-contacts/{id}/` | Owner | Path id; writable EmergencyContact fields (partial) | 200 EmergencyContact; 400/401/404 |
+| DELETE | `student-profile/me/emergency-contacts/{id}/` | Owner | Path id | 204; 401/404 |
 | GET / POST | `student-profile/me/documents/` | Signed in, own | GET none; POST multipart file,category,(title,expiration_date) | 200 array or 201 Document; 400 validation, 401 |
-| GET | `student-profile/documents/{id}/download/` | Owner / permitted admin | Path id, query download=1 | 200 private file response; 401/404 hidden or missing |
+| GET | `student-profile/documents/{id}/download/` | Owner / permitted admin | Path id, query download=1 for attachment (otherwise inline) | 200 private file response; 401, 403 admin lacks sensitive-document privilege, 404 hidden/missing |
 | DELETE | `student-profile/me/documents/{id}/` | Owner | Path id | 204; 403 verified document cannot be deleted, 401/404 |
 | GET | `admin/student-profiles/` | Admin | Query: search,nationality,department,academic_status | 200 profile summary array; 401/403 |
-| GET | `admin/student-profiles/{user_id}/` | Admin | Path user_id; reveal=true requires sensitive access | 200 Profile payload; 401/403/404 |
+| GET | `admin/student-profiles/{user_id}/` | Admin | Path user_id; reveal=true requires sensitive access for unmasking | 200 Profile payload (masked without privilege); 401/403/404 |
+| PATCH | `admin/student-profiles/{user_id}/` | Admin | Path user_id; AcademicInformation writable fields; optional boolean is_verified sets institution verification lock | 200 AcademicInformation; 400/401/403/404 |
+| POST | `admin/student-documents/{id}/verify/` | Admin (sensitive documents require extra privilege) | Path id; status VERIFIED or REJECTED; reason mandatory for rejection | 200 Document; creates verification record and notifies student; 400/401/403/404 |
+| POST | `admin/student-profiles/run-reminders/` | Admin | None | 200 {reminders_sent}; 401/403 |
 | GET | `support-chat/messages/` | Signed in, own thread | Query mark_read=1 | 200 `{messages,unread_count,retention_days:7}`; 401 |
 | POST | `support-chat/messages/` | Signed in, own thread | body or content; optional message_type,attachment/file,voice_duration,sticker_id according to type | 201 SupportMessage; 400 invalid/oversized file or content, 401 |
-| GET | `support-chat/unread-count/` | Signed in, own | None | 200 `{unread_count}`; 401 |
+| GET | `support-chat/unread-count/` | Signed in, own | None | 200 {unread_count}; 401 |
+| GET | `admin/support-chat/threads/` | Admin | None | 200 SupportThread[] ordered by latest message (unpaginated); 401/403 |
+| GET | `admin/support-chat/threads/{student_id}/` | Admin | Path student_id | 200 {student,messages:SupportMessage[]}; marks incoming unread messages read; 401/403/404 |
+| POST | `admin/support-chat/threads/{student_id}/` | Admin | Path student_id; same SupportMessage inputs as student chat (JSON or multipart) | 201 SupportMessage; notifies recipient; 400/401/403/404 |
+| GET | `calls/active/` | Signed in | None | 200 {incoming_call:Call or null}; expires ringing calls older than 60 seconds; 401 |
 | POST | `calls/start/` | Signed in, authorised caller | sdp_offer; staff specifies target_student_id | 201 Call; 400 missing SDP offer or invalid target, 401 |
 | GET | `calls/{id}/` | Authorised participants | Path id | 200 Call; 401/404 hidden/missing |
 | POST | `calls/{id}/answer/` | Authorised participant | Path id; sdp_answer | 200 Call; 400 invalid input/state, 401/404 |
 | POST | `calls/{id}/ice/` | Authorised participants | Path id; candidate | 201 `{ok:true}`; 400/401/404 |
 | POST | `calls/{id}/end/` | Authorised participants | Path id; optional status,duration_seconds | 200 Call; 401/404 |
+
+**DashboardSummary:** identity, request_stats, document_stats, notification_stats, completion, international_summary, immigration_items, accommodation, deadlines[], recent_requests[], recent_notifications[], recent_announcements[], featured_services[]. Ticket and document statistics are scoped to the authenticated user; deadline dates are derived from stored records rather than invented. **SearchResult:** services[], faqs[], articles[], announcements[], requests[]; each match has id, title, subtitle, url. Requests are strictly scoped to the user.
+
+**EmergencyContact:** id, full_name, relationship, country, phone_country_code, primary_phone, alternative_phone, email, full_address, is_primary, updated_at. Setting is_primary=true clears the user's other primary contacts. **AcademicInformation:** university_name, university_student_id, college_or_school, department, major, degree_level, program_name, study_language, enrollment_year, expected_graduation_year, current_academic_year, current_semester, academic_status, supervisor_name, supervisor_email, is_verified, updated_at. Verified institution fields cannot be changed by an ordinary student. Administrative verification and sensitive access are logged. 
+
+**SupportThread:** student_id, student__username, student__full_name, student__email, student__student_id, student__avatar_url, last_message_at, unread_count, last_message_body, last_message_type, last_message_from_staff. Support messages expire after seven days; JSON text messages require body/content (≤2,000 characters); image, file and voice messages require an attachment (helper limit 15 MiB, subject to server request limits and extension allowlists); sticker messages require sticker_id. A staff reply creates a student notification.
 
 **SupportMessage:** id, student, sender, sender_name, is_from_staff, message_type, body, attachment_url, attachment_name, attachment_size, mime_type, voice_duration, sticker_id, is_read, created_at, expires_at. **Call:** id, student_id, caller_id, caller_name, caller_avatar, caller_is_staff, callee_id, peer_name, peer_avatar, status, sdp_offer, sdp_answer, duration_seconds, started_at, answered_at, ended_at, remote_candidates. Profile field reference: [student-profile serializers](../backend/apps/student_profiles/serializers.py); support and notification field reference: [notification serializers](../backend/apps/notifications/serializers.py). Refer to the actual [call views](../backend/apps/notifications/call_views.py) for state-specific conflicts. Real audio quality and cross-network connection remain separate from backend signalling verification.
 
@@ -161,4 +185,4 @@ Expected result shape:
 
 - API routes are defined in [config/urls.py](../backend/config/urls.py). The domain views and serializers are the source for path, permission, parameters and response fields. [Pagination](../backend/config/pagination.py) and [error handler](../backend/config/exceptions.py) define common response conventions.
 - See [D-1 SRS and traceability](SRS.md), [complete data dictionary](data-dictionary.md), [D-2 system design](system-design.md) and [D-3 test report](test-report.md).
-- Core API documentation and code inspection do not prove live cloud operation. The latest recorded suite ran locally on SQLite; external database and deployment verification remain separately pending.
+- All **95 distinct business method/path combinations**, represented in **86 table rows**, under `/api/v1/` are covered, including custom router actions; implicit HTTP HEAD/OPTIONS, format-suffix aliases, Django admin UI and schema pages are not counted as separate business operations. Route registration and method implementations were checked against the source revision `cbd44c9980b4d801d2b7d390bd8c63a36488ecb3`. Core API documentation and code inspection do not prove live cloud operation. The latest recorded suite ran locally on SQLite; external database and deployment verification remain separately pending.

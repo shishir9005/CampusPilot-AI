@@ -120,7 +120,7 @@ All test identifiers refer to the actual files in [backend/tests](../backend/tes
 
 JWT means signed session credential. CRUD means create, read, update and delete. RAG retrieves evidence before generation. MCP is the local tool communication protocol. A draft is temporary form data, and a confirmed request is a saved ticket. PK identifies a record and FK references another record.
 
-The following is a representative dictionary of the **implemented** Django model tables, not the complete SQL DDL. Where a length is listed, it is the model's maximum character limit. Review [MySQL schema](../database/schema.sql) and Django model definitions/migrations for exact types, nullability, constraints and indexes. Framework-managed migration, authentication and token tables are omitted. The local SQLite run and live MySQL/production deployment are separate verification targets.
+The following is a summary of the **implemented** Django model tables. The [complete field-by-field data dictionary](data-dictionary.md) documents 301 reference SQL fields across 26 business tables, their types, lengths, defaults, nullability and exact table constraints, plus both migration-only call-signalling tables. Where a length is listed, it is the model's maximum character limit. Review [MySQL schema](../database/schema.sql) and Django model definitions/migrations for exact types, nullability, constraints and indexes. Framework-managed migration, authentication and token tables are omitted. The local SQLite run and live MySQL/production deployment are separate verification targets.
 
 | Implemented table | Key fields, meaning and constraints |
 |---|---|
@@ -152,7 +152,7 @@ The authenticated assistant uses `POST /api/v1/assistant/ask/`; input includes q
 
 ## Submission and verification status
 
-- D-1: This final SRS, including original requirement IDs, extension requirements and traceability.
+- D-1: This final SRS, original requirement IDs, extension requirements, traceability and the [complete data dictionary](data-dictionary.md).
 - D-2: [System design](system-design.md), [architecture](architecture.svg), [ER relationships](er.svg), [wireframes](wireframes.svg) and [MySQL schema](../database/schema.sql).
 - D-3: [Test and security verification report](test-report.md), including recorded test totals and the remaining rehearsal/external checks.
 - D-4: Final presentation and demonstration. Use fictional demo records, show explicit confirmation and manual fallback, and do not claim production deployment or real call-media verification without evidence.

@@ -2,6 +2,15 @@
 
 **Project:** Design and Implementation of the Service Platform for International Students in China (CampusPilot AI · Liquid Glass Edition)
 
+## Deliverable checklist
+
+| Required design artifact | Repository evidence |
+|---|---|
+| Three-tier architecture | Diagram below and [architecture.svg](architecture.svg) |
+| ER diagram and schema | Section 2, [er.svg](er.svg), [database/schema.sql](../database/schema.sql), [field-by-field data dictionary](data-dictionary.md) |
+| API endpoint table (method, path, parameters, response, permissions and errors) | [Final API specification](api-documentation.md), with concrete JSON examples and Swagger/OpenAPI |
+| UI wireframes (minimum five screens) | [wireframes.svg](wireframes.svg), eight screens: sign-in, registration, dashboard, announcements, knowledge centre, requests, assistant and administration |
+
 ## 1. Three-Tier Architecture
 
 ```mermaid
@@ -61,15 +70,15 @@ See [API documentation](api-documentation.md), [MCP tools](mcp.md), [knowledge i
 ```mermaid
 erDiagram
   accounts_user ||--o{ requests_service_request : submits
-  accounts_user ||--o{ requests_service_request : assigned_to
+  accounts_user |o--o{ requests_service_request : assigned_to
   accounts_user ||--o{ notifications_notification : receives
-  accounts_user ||--o{ announcements_announcement : authors
-  accounts_user ||--o{ accounts_admin_audit_log : performs
+  accounts_user |o--o{ announcements_announcement : authors
+  accounts_user |o--o{ accounts_admin_audit_log : performs
   services_category ||--o{ services_service : groups
   services_category ||--o{ requests_service_request : classifies
   services_category ||--o{ kb_faq : categorizes
   services_category ||--o{ kb_article : categorizes
-  services_service ||--o{ requests_service_request : referenced_by
+  services_service |o--o{ requests_service_request : referenced_by
   requests_service_request ||--o{ requests_attachment : has
   requests_service_request ||--o{ requests_status_log : tracks
   requests_service_request ||--o{ requests_comment : contains
@@ -77,9 +86,11 @@ erDiagram
   accounts_user ||--o{ sp_student_document : owns
   sp_student_document ||--o{ sp_document_verification : reviewed_in
   accounts_user ||--o{ notifications_support_message : student_thread
+  accounts_user ||--o{ notifications_call_session : call_student
+  notifications_call_session ||--o{ notifications_call_ice : candidates
 ```
 
-The diagram shows representative relationships rather than every table and foreign key. Profile, document verification and support-message relationships are taken from the SQL schema; the local AI index does not store student questions.
+The diagram shows representative relationships rather than every table and foreign key. Profile, document verification and support-message relationships are taken from the SQL schema; the call-session and ICE-candidate relationships are defined in Django notifications migration 0004. The local AI index does not store student questions.
 
 The MySQL 8.0 reference DDL lives in [database/schema.sql](../database/schema.sql). Django migrations under `backend/apps/*/migrations/` define runtime database creation. Validate the standalone DDL and migrations on separate empty schemas before claiming live MySQL verification.
 

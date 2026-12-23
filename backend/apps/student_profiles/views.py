@@ -272,7 +272,10 @@ class ProfilePhotoServeView(views.APIView):
         profile = StudentProfile.objects.filter(user=target).first()
         if not profile or not profile.profile_photo:
             return Response(status=status.HTTP_404_NOT_FOUND)
-        response = FileResponse(profile.profile_photo.open("rb"))
+        try:
+            response = FileResponse(profile.profile_photo.open("rb"))
+        except FileNotFoundError:
+            return Response(status=status.HTTP_404_NOT_FOUND)
         response["Cache-Control"] = "private, no-store"
         return response
 
@@ -423,8 +426,12 @@ class StudentDocumentDownloadView(views.APIView):
             )
 
         as_attachment = request.query_params.get("download") == "1"
+        try:
+            fh = doc.file.open("rb")
+        except FileNotFoundError:
+            return Response({"error": {"detail": "Document file not found on storage."}}, status=status.HTTP_404_NOT_FOUND)
         resp = FileResponse(
-            doc.file.open("rb"),
+            fh,
             content_type=doc.content_type or "application/octet-stream",
             as_attachment=as_attachment,
             filename=doc.original_name,

@@ -27,6 +27,7 @@ const NotificationsPage = lazyNamed(() => import('../pages/student/Notifications
 const FAQPage = lazyNamed(() => import('../pages/student/FAQPage'), 'FAQPage');
 const KnowledgeBasePage = lazyNamed(() => import('../pages/student/KnowledgeBasePage'), 'KnowledgeBasePage');
 const StudentProfileCenterPage = lazyNamed(() => import('../pages/student/StudentProfileCenterPage'), 'StudentProfileCenterPage');
+const AssistantPage = lazyNamed(() => import('../pages/student/AssistantPage'), 'AssistantPage');
 
 // Admin
 const AdminDashboard = lazyNamed(() => import('../pages/admin/AdminDashboard'), 'AdminDashboard');
@@ -76,6 +77,7 @@ export function AppRoutes() {
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="faq" element={<FAQPage />} />
             <Route path="knowledge-base" element={<KnowledgeBasePage />} />
+            <Route path="assistant" element={<AssistantPage />} />
             <Route path="profile" element={<StudentProfileCenterPage />} />
           </Route>
         </Route>

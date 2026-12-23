@@ -131,9 +131,9 @@ Additional documentation: [team plan](docs/team.md), [MCP](docs/mcp.md), [embedd
 **Recorded test results (23 December 2026):**
 - Functional acceptance rerun: **18/18 passed**, 0 failed (SQLite).
 - Unit rerun: **53/53 passed**, across 15 distinct test functions, 0 failed; one database-dependent test deselected from the unit-only run.
-- Earlier full local suite: **101 passed, 8 skipped, 0 failed**. The historical and fresh runs are kept separately, not added together.
+- Final full backend regression: **114 passed, 0 failed, 0 skipped**, 45 warnings, in 47.64 seconds. Earlier full local suite: **101 passed, 8 skipped, 0 failed**. Runs are separate; do not add counts together. [Final regression log](docs/test-evidence/d3-regression-2026-12-23.txt).
 - Fresh checkout setup: core and MCP dependencies installed, SQLite migrations and demo seeds succeeded, Django check reported zero issues, health and both demo login API requests returned HTTP 200. Tested source revision `d91795b18eedf236fe540aac750851611da45ebc`.
-- Fresh production frontend build: `npm ci` and `npm run build` succeeded (Node 24.24.0, 7.65 seconds); entry JS 76.72 kB (21.68 kB gzip), previously 914.32 kB. Historical Chromium testing found no horizontal overflow or console errors on seven routes at 390 and 1280 px.
+- Final production frontend build: Vite succeeded in 8.17 seconds after restoring the protected assistant route; entry JS 76.91 kB (21.75 kB gzip) and assistant chunk 3.77 kB. Historical optimised entry was 76.72 kB, originally 914.32 kB. Historical Chromium testing found no horizontal overflow or console errors on seven routes at 390 and 1280 px.
 - Full hosted deployment, live MySQL migration and actual server-restart persistence remain unverified.
 
 From the backend activated environment (as above):
@@ -191,6 +191,7 @@ CampusPilot AI project code is released under the [MIT License](LICENSE). Third-
 - [x] D-2 architecture, ER diagram, wireframes and API reference
 - [x] D-3 test plan, functional and unit results, defect records
 - [x] D-5 README, dependency installation, demo accounts and source code
+- [x] Code freeze baseline: [`v1.0-test`](https://github.com/shishir9005/CampusPilot-AI/tree/v1.0-test).
 - [ ] Export the final D-4 presentation; add the final course report and source to the required submission ZIP.
 - [ ] Rehearse the complete local student-to-staff workflow and verify all demo screens.
 - [ ] Follow the teacher's specified ZIP filename and confirm the roster/ID convention for a four-person group before uploading.

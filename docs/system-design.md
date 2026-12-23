@@ -104,3 +104,27 @@ Styling is modularized into four stylesheets imported from `frontend/src/main.js
 
 All screens compose 15 standardized primitives in `frontend/src/components/glass/`:
 `GlassCard`, `GlassButton`, `GlassInput`, `GlassSearchBar`, `GlassModal`, `GlassSidebar`, `GlassNavbar`, `GlassDropdown`, `GlassTabBar`, `GlassBadge`, `GlassNotification`, `GlassTable`, `GlassStatCard`, `GlassProfileCard`, `GlassLoadingIndicator`.
+
+
+## 4. Student and staff navigation flow
+
+The eight [wireframes](wireframes.svg) define the main screen layout. This flow maps those screens and the concrete React routes, including the restored assistant route.
+
+```mermaid
+flowchart TD
+    Landing["Landing /"] --> Login["Student sign-in /login"]
+    Landing --> Register["Register /register"] --> Login
+    Login --> Dashboard["Dashboard /student/dashboard"]
+    Dashboard --> Directory["Service list /student/services"] --> Detail["Service detail /student/services/:id"] --> Form["New request /student/requests/new"]
+    Dashboard --> Guide["Knowledge centre /student/knowledge-base"]
+    Dashboard --> AI["Assistant /student/assistant"] --> Review["Review editable draft"]
+    Review -->|Cancel| AI
+    Review -->|Explicit confirmation| Embedded["Submit embedded NewRequestPage form"]
+    Embedded --> List
+    Form --> List["My requests /student/requests"] --> Ticket["Request detail /student/requests/:id"]
+    Dashboard --> Notices["Announcements /student/announcements"]
+    Landing --> AdminLogin["Staff sign-in /admin/login"] --> Admin["Management /admin/dashboard"] --> Queue["Request queue /admin/requests"] --> Work["Assign and reply /admin/requests/:id"]
+    Work --> Ticket
+```
+
+Separate login routes and protected route guards keep student and admin workflows distinct. The assistant route prepares a draft; the existing NewRequestPage component embedded in the assistant submits only after explicit user confirmation. A student can return from the request detail to the refreshed list after editing a pending ticket. Loading, empty and validation states belong to each screen flow; the final demonstration should exercise them.
